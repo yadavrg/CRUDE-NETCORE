@@ -1,0 +1,258 @@
+﻿@model WebApplication2.Models.FormFieldListViewModel
+
+@{
+    ViewData["Title"] = "FormDataDefinationDetail";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<div class="row">
+    <div class="col-lg-12">
+        @if (TempData["message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert" id="lblmsg">
+                @TempData["message"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg").hide();
+                    }, 15000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["alert"] != null)
+        {
+            <div class="alert alert-block alert-danger alert-dismissible fade show" role="alert" id="lblmsg1">
+                @TempData["alert"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg1").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-block alert-warning alert-dismissible fade show" role="alert" id="lblmsg2">
+                @TempData["error"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg2").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+</div>
+
+
+<br />
+<div class="col-lg-12">
+
+    <div class="card">
+        <div class="card-header">
+            <i class="fa fa-align-justify"></i> Data Defination Detail
+        </div>
+        <div class="card-body">
+            <div class="row">
+
+                <div class="col-lg-12">
+                    @using (Html.BeginForm("FormDataDefinationDetail", "AdminPanel", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        @Html.HiddenFor(model => model.FormID, new { @class = "form-control", @id = "hdnFormId", })
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <section class="panel">
+                            <div class="panel-body">
+                                <div style="overflow-x:auto;">
+                                    <table id="dataTable" cellpadding="0" cellspacing="0" border="0" class="display table table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th>@Html.DisplayName("Field Name")</th>
+                                                <th>@Html.DisplayName("Options")</th>
+                                                <th>@Html.DisplayName("Required")</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbody">
+                                            @for (int i = 0; i < Model.lstFormField.Count; i++)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @Html.DisplayFor(modelItem => Model.lstFormField[i].Label)
+                                                        @Html.HiddenFor(modelItem => Model.lstFormField[i].TypeID)
+                                                        @Html.HiddenFor(modelItem => Model.lstFormField[i].ID)
+                                                        @Html.HiddenFor(modelItem => Model.lstFormField[i].Fieldtypename)
+                                                    </td>
+
+                                                    <td>
+
+                                                        @{
+                                                            if (Model.lstFormField[i].Fieldtypename == "Boolean")
+                                                            {
+
+                                                                @Html.DropDownListFor(model => Model.lstFormField[i].format, new SelectList(
+                                                             new List<object>
+                                                             {
+                                                                  new {value="" ,text = "- Default -"},
+                                                                 new {value="checkr.gif",text = "Red checkmark"},
+                                                                 new {value="checkg.gif",text = "Green checkmark"},
+                                                                 new {value="check.gif",text = "Black checkmark"},
+
+                                                            }, "value", "text", 2), new { @class = "form-control", id = "ddrDate" })
+                                                            }
+                                                            else if (Model.lstFormField[i].Fieldtypename == "Date")
+                                                            {
+                                                                @Html.Label("Format");
+                                                                @Html.DropDownListFor(model => Model.lstFormField[i].format, new SelectList(
+                                                              new List<object>
+                                                              {
+                                                                  new {value="{0:d}",text = "Short date: 4/8/2019"},
+                                                                  new {value = "{0:D}",text = "Long date: Monday, April 8, 2019"},
+                                                                  new {value = "{0:dd/MM/yyyy}",text = "Custom dd/MM/yyyy: 08/04/2019"},
+
+                                                             }, "value", "text", 2), new { @class = "form-control", id = "ddrDate" })
+                                                            }
+                                                            else if (Model.lstFormField[i].Fieldtypename == "email")
+                                                            {
+                                                                @Html.Label("N/A");
+                                                                // @Html.TextBoxFor(modelItem => Model.lstFormField[i].formateoptions, new { @class = "form-control" })
+                                                            }
+                                                            else if (Model.lstFormField[i].Fieldtypename == "List of Values")
+                                                            { @Html.Label("List of Values(comma seprate)");
+                                                            @Html.TextAreaFor(modelItem => Model.lstFormField[i].options, new { @class = "form-control" })
+                                                        }
+                                                        else if (Model.lstFormField[i].Fieldtypename.ToUpper().Trim() == "TEXT")
+                                                        {@Html.Label("Max Length");
+                                                        @Html.TextBoxFor(modelItem => Model.lstFormField[i].maxlength, new { @class = "form-control" })
+                                                    }
+                                                    else if (Model.lstFormField[i].Fieldtypename == "Text Multiline")
+                                                    {
+
+                                                        @Html.Label("Max Length");
+                                                        @Html.TextBoxFor(modelItem => Model.lstFormField[i].maxlength, new { @class = "form-control" })
+
+                                                        @Html.Label("height");
+                                                        @Html.TextBoxFor(modelItem => Model.lstFormField[i].height, new { @class = "form-control" })
+
+                                                    }
+                                                    else if (Model.lstFormField[i].Fieldtypename == "URL")
+                                                    {
+                                                        @Html.Label("N/A");
+                                                        // @Html.TextBoxFor(modelItem => Model.lstFormField[i].formateoptions, new { @class = "form-control", id = "" })
+                                                    }
+                                                    else if (Model.lstFormField[i].Fieldtypename == "HTML")
+                                                    {
+                                                        @Html.Label("Max Length");
+                                                        @Html.EditorFor(modelItem => Model.lstFormField[i].maxlength, new { htmlAttributes = new { @class = "form-control" } })
+                                                        @Html.Label("height");
+                                                        <br>@Html.TextBoxFor(modelItem => Model.lstFormField[i].height, new { @class = "form-control" })
+                                                    }
+                                                    else if (Model.lstFormField[i].Fieldtypename == "Decimal")
+                                                    { @Html.Label("Format");
+                                                    @Html.TextBoxFor(modelItem => Model.lstFormField[i].format, new { @class = "form-control" })
+                                                }
+                                                else if (Model.lstFormField[i].Fieldtypename == "Integer")
+                                                {
+                                                    @Html.Label("Format");
+                                                    @Html.TextBoxFor(modelItem => Model.lstFormField[i].format, new { @class = "form-control" })
+                                                }
+                                                else if (Model.lstFormField[i].Fieldtypename == "Image")
+                                                {
+                                                    @Html.Label("N/A");
+                                                    //@Html.DisplayFor(modelItem => Model.lstFormField[i].formateoptions, new { @class = "form-control", id = "" })
+                                                }
+                                                else if (Model.lstFormField[i].Fieldtypename == "Document")
+                                                {
+                                                    @Html.Label("N/A");
+                                                    // @Html.DisplayFor(modelItem => Model.lstFormField[i].formateoptions, new { @class = "form-control", id = "" })
+                                                }
+                                                else if (Model.lstFormField[i].Fieldtypename == "Date-Time")
+                                                {
+                                                    @Html.Label("Format");
+                                                    @Html.DropDownListFor(model => Model.lstFormField[i].format, new SelectList(
+                                             new List<object>
+                                                 {
+                                                 new {value="",text = "Default: 4/8/2019 6:24 PM"},
+                                                     new {value="{0:f}",text = "Full date &amp; time: Monday, April 8, 2019 6:24 PM"},
+                                                     new {value="{0:d}",text = "Full date &amp; long time: Monday, April 8, 2019 6:24:40 PM"},
+                                                      new {value="{0:s}",text = "Sortable date string: 2019-04-08T18:24:40"},
+                                                                  new {value="{0:U}",text = "Universal sortable, GMT: Monday, April 8, 2019 12:54:40 PM"},
+                                                                  new {value="{0:r}",text = "RFC1123 date string: Mon, 08 Apr 2019 18:24:40 GMT"},
+                                                                    new {value="{0:dd/MM/yyyy} {0:t}",text = "Custom date &amp; time: 08/04/2019 6:24 PM"},
+
+                                                }, "value", "text", 2), new { @class = "form-control" })
+                                                }
+                                                else if (Model.lstFormField[i].Fieldtypename == "Time")
+                                                {
+                                                    @Html.Label("Format");
+                                                    @Html.DropDownListFor(model => Model.lstFormField[i].format, new SelectList(
+                                             new List<object>
+                                                 {
+                                                 new {value="",text = "Default: 6:24 PM"},
+                                                     new {value="{0:t}",text = "Short time: 6:24 PM"},
+                                                     new {value="{0:T}",text = "Long time: 6:24:40 PM"},
+
+                                                }, "value", "text", 2), new { @class = "form-control"})
+                                                }
+
+                                                        }
+                                                    </td>
+
+                                                    <td>
+                                                        @if (Model.lstFormField[i].Fieldtypename != "Boolean")
+                                                        {
+                                                            @Html.CheckBoxFor(modelItem => Model.lstFormField[i].required)
+                                                        }
+                                                    </td>
+
+
+
+
+
+                                                </tr>
+                                            }
+
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+                        <br />
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="fa fa-dot-circle-o"></i> Submit
+                            </button>
+
+                        </div>
+
+                    }
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+

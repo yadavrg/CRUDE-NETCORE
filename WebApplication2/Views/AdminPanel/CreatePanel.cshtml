@@ -1,0 +1,247 @@
+﻿@model WebApplication2.Models.FormPanelListViewModel
+
+@{
+    ViewData["Title"] = "CreatePanel";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int pform_id = 0;
+    if (Model.FormID != null)
+    {
+        pform_id = (int)Model.FormID;
+    }
+}
+@section scripts
+    {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            $(".check").change(function () {
+
+                var rss =@pform_id;
+             
+                if (rss > 0) {
+                    $("#btncreate").html("<i class='fa fa-dot-circle-o'></i > Save & Next");
+
+                }
+            })
+
+        });
+
+
+        function AddRow() {
+            try {
+                var rowcount = 0;
+                rowcount = parseInt($("#panel_count").val());
+
+                rowcount = parseInt(rowcount) + 1;
+
+                var rowtext = "<tr id='tbl_pnl_row_" + rowcount + "'><input id='lst_FormPanel_" + rowcount + "__ID' name='lst_FormPanel[" + rowcount + "].ID' type='hidden' value='0'><input id='lst_FormPanel_" + rowcount + "__FormID' name='lst_FormPanel[" + rowcount + "].FormID' type='hidden' value='0'><input id='lst_FormPanel_" + rowcount + "__UserID' name='lst_FormPanel[" + rowcount + "].UserID' type='hidden' value='0'><input id='lst_FormPanel_" + rowcount + "__TypeID' name='lst_FormPanel[" + rowcount + "].TypeID' type='hidden' value='0'><input id='lst_FormPanel_" + rowcount + "__ModeID' name='lst_FormPanel[" + rowcount + "].ModeID' type='hidden' value='0'><input id='lst_FormPanel_" + rowcount + "__TabID' name='lst_FormPanel[" + rowcount + "].TabID' type='hidden' value='0'><td><input data-val='true' data-val-required='The chkSelect field is required.' id='lst_FormPanel_" + rowcount + "__chkSelect' name='lst_FormPanel[" + rowcount + "].chkSelect' type='checkbox' value='true'></td><td><input class='form-control text-box single-line check' id='lst_FormPanel_" + rowcount + "__Label' name='lst_FormPanel[" + rowcount + "].Label' type='text' value='Panel" + rowcount + "'></td><td><input class='form-control text-box single-line check' id='lst_FormPanel_" + rowcount + "__Width' name='lst_FormPanel[" + rowcount + "].Width' type='number' value='0'></td>   <td><select class='form-control check' id='lst_FormPanel_" + rowcount + "__PermissionSegmentID' name='lst_FormPanel[" + rowcount + "].PermissionSegmentID'><option value=''>Select</option></select></td >  <td><textarea class='form-control check' id='lst_FormPanel_" + rowcount + "__Summary' name='lst_FormPanel[" + rowcount + "].Summary'></textarea></td></tr>";
+
+                $("#tbl_create_pnl").append(rowtext);
+
+                $("#panel_count").val(rowcount)
+
+                FillPermissionSegment(rowcount);
+
+            } catch (e) { }
+
+             $(".check").change(function () {
+
+                var rss =@pform_id;
+             
+                if (rss > 0) {
+                    $("#btncreate").html("<i class='fa fa-dot-circle-o'></i > Save & Next");
+                }
+            })
+        }
+
+        function DeleteRow() {
+            try {
+                var rowcount = 0;
+                rowcount = parseInt($("#panel_count").val());
+                rowcount = parseInt(rowcount) + 1;
+
+                for (var i = 0; i < rowcount; i++) {
+                    if ($("#lst_FormPanel_" + i + "__chkSelect").prop("checked") == true) {
+                        $("#tbl_pnl_row_" + i).hide();
+                    }
+                }
+
+            } catch (e) { }
+        }
+
+        function FillPermissionSegment(rowid) {
+            $.ajax({
+                url: '/AdminPanel/getPermissionSegment/',
+                dataType: "json",
+                type: "GET",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    if (data != null) {
+                        console.log(JSON.stringify(data));
+                        for (var i = 0; i < data.length; i++) {
+                            $("#lst_FormPanel_" + rowid + "__PermissionSegmentID").append("<option value='" + data[i].permissionSegmentID + "'>" + data[i].title + "</option>");
+                        }
+                    }
+                }
+            });//....End
+
+        }
+
+
+
+
+    </script>
+
+}
+
+    @Html.Partial("~/Views/Shared/AdminPartialView.cshtml", pform_id)
+
+<div class="row">
+        <div class="col-lg-12">
+            @if (TempData["message"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert" id="lblmsg">
+                    @TempData["message"].ToString()
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <script>
+                    $(function () {
+                        setTimeout(function () {
+                            $("#lblmsg").hide();
+                        }, 15000);
+                    });
+                </script>
+            }
+        </div>
+        <div class="col-lg-12">
+            @if (TempData["alert"] != null)
+            {
+                <div class="alert alert-block alert-danger alert-dismissible fade show" role="alert" id="lblmsg1">
+                    @TempData["alert"].ToString()
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <script>
+                    $(function () {
+                        setTimeout(function () {
+                            $("#lblmsg1").hide();
+                        }, 60000);
+                    });
+                </script>
+            }
+        </div>
+        <div class="col-lg-12">
+            @if (TempData["error"] != null)
+            {
+                <div class="alert alert-block alert-warning alert-dismissible fade show" role="alert" id="lblmsg2">
+                    @TempData["error"].ToString()
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <script>
+                    $(function () {
+                        setTimeout(function () {
+                            $("#lblmsg2").hide();
+                        }, 60000);
+                    });
+                </script>
+            }
+        </div>
+    </div>
+
+    <form asp-action="CreatePanel">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-align-justify"></i>Panel creation
+                    </div>
+                    @{
+                        @Html.HiddenFor(Model => Model.FormID);
+                        int pnlcount = -1;
+                        <div class="card-body" style="overflow: scroll;">
+
+                            <table class="table table-responsive-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Select</th>
+                                        <th>Label</th>
+                                        <th>Width</th>
+                                        <th>Permission Segment</th>
+                                        <th>Summary</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbl_create_pnl">
+                                    @if (Model != null && Model.lst_FormPanel != null && Model.lst_FormPanel.Count > 0)
+                                    {
+
+                                        for (int p = 0; p < Model.lst_FormPanel.Count; p++)
+                                        {
+                                            <tr id="tbl_pnl_row_@p">
+                                                @Html.HiddenFor(Model => Model.lst_FormPanel[p].ID)
+                                                @Html.HiddenFor(Model => Model.lst_FormPanel[p].FormID)
+                                                @Html.HiddenFor(Model => Model.lst_FormPanel[p].UserID)
+                                                @Html.HiddenFor(Model => Model.lst_FormPanel[p].TypeID)
+                                                @Html.HiddenFor(Model => Model.lst_FormPanel[p].ModeID)
+                                                @Html.HiddenFor(Model => Model.lst_FormPanel[p].TabID)
+                                                <td>
+                                                    @Html.CheckBoxFor(Model => Model.lst_FormPanel[p].chkSelect)
+                                                </td>
+                                                <td>
+                                                    @Html.EditorFor(Model => Model.lst_FormPanel[p].Label, new { htmlAttributes = new { @class = "form-control check" } })
+                                                </td>
+                                                <td>
+                                                    @Html.EditorFor(Model => Model.lst_FormPanel[p].Width, new { htmlAttributes = new { @type = "number", @class = "form-control check" } })
+                                                </td>
+                                                <td>
+                                                    @Html.DropDownListFor(model => model.lst_FormPanel[p].PermissionSegmentID, new SelectList(ViewBag.Permission, "PermissionSegmentID", "Title"), "Select", new { @class = "form-control check" })
+                                                </td>
+                                                <td>
+                                                    @Html.TextAreaFor(Model => Model.lst_FormPanel[p].Summary, new { @class = "form-control check" })
+                                                </td>
+
+                                            </tr>
+
+                                            { pnlcount = p; }
+                                        }
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="5">
+                                            <input type="button" value="Add Row" onclick="AddRow()" class="btn btn-sm btn-success dropdown-toggle btn-mini" />
+
+                                            <input type="button" value="Delete" onclick="DeleteRow()" class="btn btn-sm btn-danger btn-mini" />
+                                        </td>
+
+                                    </tr>
+                                </tfoot>
+                            </table>
+
+
+                        </div>
+                        <div class="card-footer">
+
+                            @*<input type="submit" class="btn btn-sm btn-primary" name="btncmd" value="Next" id="btncreate" />*@
+
+                            <button type="submit" class="btn btn-sm btn-primary" id="btncreate">
+                                 Next
+                            </button>
+                            <input type="submit" class="btn btn-sm btn-danger" name="btncmd" value="Reset" />
+
+                        </div>
+
+                        if (pnlcount != null)
+                        {
+                            <input type="hidden" id="panel_count" value="@pnlcount" />
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </form>

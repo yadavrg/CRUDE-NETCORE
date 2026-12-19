@@ -1,0 +1,144 @@
+﻿@model WebApplication2.Models.DataViewQueryListViewModel
+
+@{
+    ViewData["Title"] = "ManageQueryGroup";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<div class="row">
+    <div class="col-lg-12">
+        @if (TempData["message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert" id="lblmsg">
+                @TempData["message"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg").hide();
+                    }, 15000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["alert"] != null)
+        {
+            <div class="alert alert-block alert-danger alert-dismissible fade show" role="alert" id="lblmsg1">
+                @TempData["alert"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg1").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-block alert-warning alert-dismissible fade show" role="alert" id="lblmsg2">
+                @TempData["error"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg2").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+</div>
+
+<form asp-controller="AdminPanel" asp-action="ManageQueryGroup" method="post" enctype="multipart/form-data" class="form-horizontal">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+
+    @Html.HiddenFor(Model => Model.QueryGroupID)
+    @Html.HiddenFor(Model => Model.ViewID)
+
+    @if (Model.ViewID > 0)
+    {
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-align-justify"></i>Manage Query Group
+                    </div>
+                    @{
+                        int pnlgrpcount = -1;
+                        <div class="card-body" style="overflow: scroll;">
+
+                            <table class="table table-responsive-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Group</th>
+                                        <th>Label</th>
+                                        <th>Query Order</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbl_create_pnl">
+                                    @if (Model != null && Model.lst_DataViewQuery != null && Model.lst_DataViewQuery.Count > 0)
+                                    {
+
+                                        for (int p = 0; p < Model.lst_DataViewQuery.Count; p++)
+                                        {
+                                            <tr id="tbl_pnl_row_@p">
+                                                @Html.HiddenFor(Model => Model.lst_DataViewQuery[p].ViewID)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewQuery[p].QueryID)
+                                                <td>
+                                                    @Html.DropDownListFor(Model => Model.lst_DataViewQuery[p].QueryGroupID, Model.lst_sli, new { @class = "form-control" })
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewQuery[p].Label, new { htmlAttributes = new { @class = "form-control" } })
+                                                </td>
+                                                <td>
+                                                    @Html.EditorFor(Model => Model.lst_DataViewQuery[p].QueryOrder, new { htmlAttributes = new { @class = "form-control" } })
+                                                </td>
+                                            </tr>
+
+                                            { pnlgrpcount = p; }
+                                        }
+                                    }
+                                </tbody>
+
+                            </table>
+
+
+                        </div>
+                        <div class="card-footer">
+
+                            <input type="submit" class="btn btn-sm btn-primary" name="btncmd" value="Submit" />
+                            <input type="submit" class="btn btn-sm btn-danger" name="btncmd" value="Reset" />
+
+                        </div>
+
+                        if (pnlgrpcount != null)
+                        {
+                            <input type="hidden" id="panel_count" value="@pnlgrpcount" />
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+    }
+
+
+</form>
+

@@ -1,0 +1,339 @@
+﻿@model WebApplication2.Models.DataViewActionListViewModel
+
+@{
+    ViewData["Title"] = "ManageDataViewAction";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int pform_id = 0;
+    if (Model.ViewID != null)
+    {
+        pform_id = (int)Model.ViewID;
+    }
+}
+
+
+
+@section scripts
+    {
+    <script type="text/javascript">
+        $(document).ready(function ()
+        {
+                var table = $("#example").DataTable({});
+
+        });
+
+        $(document).on('click', '#selectflag', function () {
+            var flagint = $("#Flags").val()
+            $(".flagchk").prop("checked", false);
+            if (flagint != undefined && flagint != null && flagint != "") {
+                var flags = getBinaryFlag(flagint);
+                console.log(flags);
+                if (flags != undefined && flags != null && flags.length > 0) {
+                    for (var f = 0; f < flags.length; f++) {
+                        console.log(flags[f]);
+                        $("#flage" + flags[f]).prop("checked", true);
+                    }
+                }
+            }
+        });
+        $(document).on('click', '.flagchk', function () {
+            var flagint = 0;
+            if ($("#flage1").prop("checked") == true) {
+                flagint = flagint + 1;
+            }
+            if ($("#flage2").prop("checked") == true) {
+                flagint = flagint + 2;
+            }
+            console.log('flag:' + flagint);
+            $("#Flags").val(flagint);
+        });
+
+    </script>
+}
+
+@Html.Partial("~/Views/Shared/AdminPartialView.cshtml", pform_id)
+
+
+
+
+<div class="row">
+    <div class="col-lg-12">
+        @if (TempData["message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert" id="lblmsg">
+                @TempData["message"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg").hide();
+                    }, 15000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["alert"] != null)
+        {
+            <div class="alert alert-block alert-danger alert-dismissible fade show" role="alert" id="lblmsg1">
+                @TempData["alert"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg1").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-block alert-warning alert-dismissible fade show" role="alert" id="lblmsg2">
+                @TempData["error"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg2").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+</div>
+
+
+<form asp-controller="AdminPanel" asp-action="ManageDataViewAction" method="post" enctype="multipart/form-data" class="form-horizontal">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    @Html.HiddenFor(Model => Model.ActionID)
+    @Html.HiddenFor(Model => Model.ViewID)
+    @Html.HiddenFor(Model => Model.lst_sli_DataViewActionType)
+
+    <input type="hidden" id="enumname" value="@WebApplication2.CommonClass.ConstantValue.tbl_DataViewActionType" />
+
+    @if (Model.ViewID > 0)
+    {
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-align-justify"></i>Manage Data View Action
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-3 col-md-6 col-sm-6">
+                                @Html.LabelFor(Model => Model.Label)
+                                @Html.EditorFor(model => Model.Label, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.Label, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-lg-3 col-md-6 col-sm-6">
+                                @Html.LabelFor(Model => Model.ActionType)
+                                @Html.DropDownListFor(model => Model.ActionType, Model.lst_sli_DataViewActionType, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.ActionType, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="col-lg-3 col-md-6 col-sm-6">
+                                @Html.LabelFor(Model => Model.Glyph)
+                                @Html.EditorFor(model => Model.Glyph, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.Glyph, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="col-lg-3 col-md-6 col-sm-6">
+                                @Html.LabelFor(Model => Model.Tooltip)
+                                @Html.EditorFor(model => Model.Tooltip, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.Tooltip, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="col-lg-3 col-md-6 col-sm-6">
+                                @Html.LabelFor(Model => Model.CSSButton)
+                                @Html.EditorFor(model => Model.CSSButton, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.CSSButton, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="col-lg-3 col-md-6 col-sm-6">
+                                @Html.LabelFor(Model => Model.ActionOrder)
+                                @Html.EditorFor(model => Model.ActionOrder, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.ActionOrder, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-lg-3 col-md-6 col-sm-6">
+                                @Html.LabelFor(Model => Model.Flags)
+                                @Html.HiddenFor(model => Model.Flags)
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-secondary dropdown-toggle" id="selectflag" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        Select
+                                    </button>
+                                    <div class="dropdown-menu" x-placement="bottom-start" style="position: absolute; transform: translate3d(0px, 34px, 0px); top: 0px; left: 0px; will-change: transform;">
+                                        <label class="dropdown-item"><input type="checkbox" id="flage1" value="1" class="flagchk" /> Require Confirmation</label>
+                                        <label class="dropdown-item"><input type="checkbox" id="flage2" value="2" class="flagchk" /> Open In New Window</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-3 col-md-6 col-sm-6">
+                                @Html.LabelFor(Model => Model.IsPerRow)
+                                @Html.EditorFor(model => Model.IsPerRow, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.IsPerRow, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="col-lg-12">
+                                @Html.LabelFor(Model => Model.ActionExpression)
+                                @Html.TextAreaFor(model => Model.ActionExpression, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.ActionExpression, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="col-lg-12">
+                                @Html.LabelFor(Model => Model.Description)
+                                @Html.TextAreaFor(model => Model.Description, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.Description, "", new { @class = "text-danger" })
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <input type="submit" class="btn btn-sm btn-primary" name="btncmd" value="Submit" />
+                        <input type="submit" class="btn btn-sm btn-danger" name="btncmd" value="Reset" />
+
+                        <a target="_self" href="~/AdminPanel/ManageDataViewActionParameter?id=@Model.ViewID">
+                            <button type="button" class="btn btn-sm btn-info">Next</button>
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-align-justify"></i>View Data View Action
+                    </div>
+
+                    @{
+                        int pnlgrpcount = -1;
+                        <div class="card-body" style="overflow: scroll;">
+
+                            <table cellpadding="0" cellspacing="0" border="0" id="example" class="table table-striped table-bordered" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>Is Per Row</th>
+                                        <th>Parent Action ID</th>
+                                        <th>Action Type</th>
+                                        <th>Label</th>
+                                        <th>Glyph</th>
+                                        <th>Tool Tip</th>
+                                        <th>Description</th>
+                                        <th>CSS Button</th>
+                                        <th>Action Order</th>
+                                        <th>Flags</th>
+                                        <th>Action Expression</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbl_create_pnl">
+                                    @if (Model != null && Model.lst_DataViewAction != null && Model.lst_DataViewAction.Count > 0)
+                                    {
+
+                                        for (int p = 0; p < Model.lst_DataViewAction.Count; p++)
+                                        {
+                                            <tr id="tbl_pnl_row_@p">
+                                                @Html.HiddenFor(Model => Model.lst_DataViewAction[p].ActionID)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewAction[p].ViewID)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewAction[p].PermissionSegmentID)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewAction[p].IsPerRow)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewAction[p].ParentActionID)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewAction[p].ActionType)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewAction[p].Label)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewAction[p].Glyph)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewAction[p].Tooltip)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewAction[p].Description)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewAction[p].CSSButton)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewAction[p].ActionOrder)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewAction[p].Flags)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewAction[p].ActionExpression)
+
+
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewAction[p].IsPerRow)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewAction[p].ParentActionID)
+                                                </td>
+                                                <td>
+                                                    @{
+                                                        var actiontypename = "";
+                                                        try
+                                                        {
+                                                            if (Model.lst_DataViewAction[p].ActionType != null)
+                                                            {
+                                                                actiontypename = (from a in Model.lst_sli_DataViewActionType where a.Value == Model.lst_DataViewAction[p].ActionType.ToString() select a.Text).FirstOrDefault();
+                                                            }
+                                                        }
+                                                        catch (Exception ex)
+                                                        { }
+                                                        @Html.DisplayFor(Model => actiontypename)
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewAction[p].Label)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewAction[p].Glyph)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewAction[p].Tooltip)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewAction[p].Description)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewAction[p].CSSButton)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewAction[p].ActionOrder)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewAction[p].Flags)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewAction[p].ActionExpression)
+                                                </td>
+                                                <td>
+                                                    <a href="~/AdminPanel/ManageDataViewAction?id=@Model.lst_DataViewAction[p].ViewID&did=@Model.lst_DataViewAction[p].ActionID">View</a>
+                                                </td>
+                                            </tr>
+
+                                            { pnlgrpcount = p; }
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        if (pnlgrpcount != null)
+                        {
+                            <input type="hidden" id="panel_count" value="@pnlgrpcount" />
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+    }
+</form>
+
+
+

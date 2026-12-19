@@ -1,0 +1,747 @@
+﻿@model WebApplication2.Models.FormFieldListViewModel
+
+@{
+    ViewData["Title"] = "FormDataDefination";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int pform_id = 0;
+    if (Model.FormID != null)
+    {
+        pform_id = (int)Model.FormID;
+    }
+}
+
+@section scripts
+    {
+<script type="text/javascript">
+        var TermCount = 0;
+        var TermCount1 = 0;
+
+
+        $(document).ready(function () {
+            var countval = $("#formfieldrowcount").val();
+            var rss=@pform_id;
+            for (var i = 0; i <= countval; i++) {
+                var vall = $("#TypeID_" + i).val();
+                if (vall == 4) {
+                    $("#lov_" + i).css("display", "inline-block");
+                    $("#Slov_" + i).css("display", "none");
+                }
+                else if (vall == 22) {
+
+                    $("#Slov_" + i).css("display", "inline-block");
+                    $("#lov_" + i).css("display", "none");
+
+                }
+                else {
+                    $("#lov_" + i).css("display", "none");
+                    $("#Slov_" + i).css("display", "none");
+                }
+
+            }
+
+            $(".lov").change(function () {
+                var ress = this.value;
+                cid = this.id.substring(7);
+                if (ress == 4) {
+                    $("#lov_" + cid).css("display", "inline-block");
+                    $("#Slov_" + cid).css("display", "none");
+                }
+                else if (ress == 22) {
+
+                    $("#Slov_" + cid).css("display", "inline-block");
+                    $("#lov_" + cid).css("display", "none");
+
+                }
+                else {
+                    $("#lov_" + cid).css("display", "none");
+                    $("#Slov_" + cid).css("display", "none");
+                }
+
+            })
+
+            $(".check").change(function () {
+                if (rss > 0) {
+                    $("#btncreate").html("<i class='fa fa-dot-circle-o'></i > Save & Next");
+                 }
+            })
+
+        })
+
+        function addRow(tableID) {
+
+            var rowcount = 0;
+            rowcount = parseInt($("#formfieldrowcount").val());
+            rowcount = parseInt(rowcount) + 1;
+
+            $('#tbody').append("<tr id='filedrow_" + rowcount + "'>  <input class='form-control text-box single-line' id='lstFormField_" + rowcount + "__Flags' name='lstFormField[" + rowcount + "].Flags' value='0'type='hidden'><input id='lstFormField_" + rowcount + "__options' name='lstFormField[" + rowcount + "].options' type='hidden' value=''>   <input id='lstFormField_" + rowcount + "__ID' name='lstFormField[" + rowcount + "].ID' type='hidden' value=''><input id='lstFormField_" + rowcount + "__FormID' name='lstFormField[" + rowcount + "].FormID' type='hidden' value=''><input id='lstFormField_" + rowcount + "__dbcolumnread' name='lstFormField[" + rowcount + "].dbcolumnread' type='hidden' value=''><input id='lstFormField_" + rowcount + "__min' name='lstFormField[" + rowcount + "].min' type='hidden' value=''><input id='lstFormField_" + rowcount + "__max' name='lstFormField[" + rowcount + "].max' type='hidden' value=''><input id='lstFormField_" + rowcount + "__maxlength' name='lstFormField[" + rowcount + "].maxlength' type='hidden' value=''><input id='lstFormField_" + rowcount + "__dbtablelov' name='lstFormField[" + rowcount + "].dbtablelov' type='hidden' value=''><input id='lstFormField_" + rowcount + "__lovvaluefield' name='lstFormField[" + rowcount + "].lovvaluefield' type='hidden' value=''><input id='lstFormField_" + rowcount + "__dbcolumnreadlov' name='lstFormField[" + rowcount + "].dbcolumnreadlov' type='hidden' value=''><input id='lstFormField_" + rowcount + "__dbwherelov' name='lstFormField[" + rowcount + "].dbwherelov' type='hidden' value=''><input id='lstFormField_" + rowcount + "__lovgroupfield' name='lstFormField[" + rowcount + "].lovgroupfield' type='hidden' value=''><input id='lstFormField_" + rowcount + "__dborderlov' name='lstFormField[" + rowcount + "].dborderlov' type='hidden' value=''><input id='lstFormField_" + rowcount + "__defaultvalue' name='lstFormField[" + rowcount + "].defaultvalue' type='hidden' value=''><input id='lstFormField_" + rowcount + "__height' name='lstFormField[" + rowcount + "].height' type='hidden' value=''><input id='lstFormField_" + rowcount + "__width' name='lstFormField[" + rowcount + "].width' type='hidden' value=''><input id='lstFormField_" + rowcount + "__help' name='lstFormField[" + rowcount + "].help' type='hidden' value=''><td><input data-val='true' data-val-required='The Istrash field is required.' id='lstFormField_" + rowcount + "__Istrash' name='lstFormField[" + rowcount + "].Istrash' type='checkbox' value=''></td><td><input class='form-control text-box single-line check' id='lstFormField_" + rowcount + "__Label' name='lstFormField[" + rowcount + "].Label' type='text' value=''></td><td><input class='form-control text-box single-line check' id='lstFormField_" + rowcount + "__dbcolumn' name='lstFormField[" + rowcount + "].dbcolumn' type='text' value=''></td><td><select class='form-control lov check' id='TypeID_" + rowcount + "' name='lstFormField[" + rowcount + "].TypeID'></select></td><td><span onclick='openmodelpopup(" + rowcount + ")' data-toggle='modal' data-target='#formfieldModal' data-indexid='" + rowcount + "' class='btn btn-sm btn-primary'>More Options</span>&nbsp;<span onclick='openmodelpopup1(" + rowcount + ")' data-toggle='modal' data-target='#listfieldModal' data-indexid='" + rowcount + "' class='btn btn-sm btn-success' id=lov_" + rowcount + " style='display: none'>LOV Setting</span><span onclick='openmodelpopup2(" + rowcount + ")' data-toggle='modal' data-target='#listStaticfieldModal' data-indexid='" + rowcount + "' class='btn btn-sm btn-success' id=Slov_" + rowcount + " style='display: none'>LOV Setting</span></td></tr>")
+
+
+            //fill unit by dynamically.....
+            $.ajax({
+                url: '/AdminPanel/fillFieldsType/',
+                dataType: "json",
+                type: "POST",
+                async: false,
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+
+                    $("#TypeID_" + rowcount).empty();
+                    for (var i = 0; i < data.length; i++) {
+                        $("#TypeID_" + rowcount).append('<option value="' + data[i].id + '">' + data[i].name + '</option>');
+                    }
+                    $("#formfieldrowcount").val(rowcount);
+                }
+            });//....End
+
+            $(".lov").change(function () {
+                var ress = this.value;
+                cid = this.id.substring(7);
+                if (ress == 4) {
+                    $("#lov_" + cid).css("display", "inline-block");
+                    $("#Slov_" + cid).css("display", "none");
+                }
+                else if (ress == 22) {
+
+                    $("#Slov_" + cid).css("display", "inline-block");
+                    $("#lov_" + cid).css("display", "none");
+
+                }
+                else {
+                    $("#lov_" + cid).css("display", "none");
+                    $("#Slov_" + cid).css("display", "none");
+                }
+
+            })
+
+            $(".check").change(function () {
+
+                 var rss=@pform_id;
+                if (rss > 0) {
+                    $("#btncreate").html("<i class='fa fa-dot-circle-o'></i > Save & Next");
+                }
+            })
+        }
+        function addRoww(tableID) {
+            $('#ttbody').append("<tr id='d_" + TermCount1 + "'><td><input data-val='true' data-val-required='The Istrash field is required.' id='optiont_" + TermCount1 + "' type='checkbox' value=''></td><td><input class='form-control text-box single-line' id='option_" + TermCount1 + "'  type='text' value=''></td></tr>")
+
+        }
+        function deleteRow(tableID) {
+            try {
+
+                var rowcount = 0;
+                rowcount = parseInt($("#formfieldrowcount").val());
+                rowcount = parseInt(rowcount) + 1;
+
+                for (var i = 0; i < rowcount; i++) {
+                    if ($("#lstFormField_" + i + "__Istrash").prop("checked") == true) {
+                        $("#filedrow_" + i).hide();
+                    }
+                }
+                var rss=@pform_id;
+                if (rss > 0) {
+                    $("#btncreate").html("<i class='fa fa-dot-circle-o'></i > Save & Next");
+                }
+            }
+            catch (e) {
+                alert(e);
+            }
+        }
+        function deleteRoww(tableID) {
+            try {
+
+                for (var i = 0; i < TermCount1; i++) {
+                    if ($("#optiont_" + i).prop("checked") == true) {
+                        $("#d_" + i).remove();
+                    }
+                }
+
+            }
+            catch (e) {
+                alert(e);
+            }
+        }
+        function add(tableID) {
+            var res = $("#numblankrows").val();
+            if (res > 0) {
+                //  $('#tbody').empty();
+
+                for (var i = 1; i <= res; i++) {
+                    addRow(tableID);
+                }
+            }
+        }
+        function openmodelpopup(rowindex) {
+
+            $("#Flag1").attr("checked", false);
+            $("#Flag2").attr("checked", false);
+            $("#Flag3").attr("checked", false);
+            $("#Flag4").attr("checked", false);
+            $("#Flag5").attr("checked", false);
+            $("#Flag6").attr("checked", false);
+            $("#Flag7").attr("checked", false);
+            $("#Flag8").attr("checked", false);
+            $("#Flag9").attr("checked", false);
+
+
+            $("#dbcolumnread").val($("#lstFormField_" + rowindex + "__dbcolumnread").val());
+            $("#min").val($("#lstFormField_" + rowindex + "__min").val());
+            $("#max").val($("#lstFormField_" + rowindex + "__max").val());
+            $("#maxlength").val($("#lstFormField_" + rowindex + "__maxlength").val());
+
+            $("#defaultvalue").val($("#lstFormField_" + rowindex + "__defaultvalue").val());
+            $("#height").val($("#lstFormField_" + rowindex + "__height").val());
+            $("#width").val($("#lstFormField_" + rowindex + "__width").val());
+            $("#help").val($("#lstFormField_" + rowindex + "__help").val());
+
+
+            var res = $("#lstFormField_" + rowindex + "__Flags").val();
+
+
+            var checkboxval = dec2bin(res);
+
+            if (checkboxval.length < 2) {
+                checkboxval = "00000000" + checkboxval;
+            }
+            else if (checkboxval.length < 3) {
+                checkboxval = "0000000" + checkboxval;
+            }
+            else if (checkboxval.length < 4) {
+                checkboxval = "000000" + checkboxval;
+            }
+            else if (checkboxval.length < 5) {
+                checkboxval = "00000" + checkboxval;
+            }
+            else if (checkboxval.length < 6) {
+                checkboxval = "0000" + checkboxval;
+            }
+            else if (checkboxval.length < 7) {
+                checkboxval = "000" + checkboxval;
+            }
+            else if (checkboxval.length < 8) {
+                checkboxval = "00" + checkboxval;
+            }
+            else if (checkboxval.length < 9) {
+                checkboxval = "0" + checkboxval;
+            }
+
+
+            for (var i = 0; i < checkboxval.length; i++) {
+                j = 9 - i
+                if (checkboxval.charAt(i) == "1") {
+                    $("#Flag" + j).prop("checked", true);
+                }
+                else {
+                    $("#Flag" + j).prop("checked", false);
+                }
+            }
+            $("#tblrowindex").val(rowindex);
+        }
+        function openmodelpopup1(rowindex) {
+            $("#dbtablelov").val($("#lstFormField_" + rowindex + "__dbtablelov").val());
+            $("#lovvaluefield").val($("#lstFormField_" + rowindex + "__lovvaluefield").val());
+            $("#dbcolumnreadlov").val($("#lstFormField_" + rowindex + "__dbcolumnreadlov").val());
+            $("#dbwherelov").val($("#lstFormField_" + rowindex + "__dbwherelov").val());
+            $("#lovgroupfield").val($("#lstFormField_" + rowindex + "__lovgroupfield").val());
+            $("#dborderlov").val($("#lstFormField_" + rowindex + "__dborderlov").val());
+
+            $("#tblrowindex1").val(rowindex);
+        }
+        function openmodelpopup2(rowindex) {
+            $("#ttbody").empty();
+
+            var res = $("#lstFormField_" + rowindex + "__options").val();
+            if (res != "") {
+                var ress = res.split(",");
+
+                for (var i = 0; i < ress.length; i++) {
+                    $('#ttbody').append("<tr id='d_" + i + "'><td><input data-val='true' data-val-required='The Istrash field is required.' id='optiont_" + i + "' type='checkbox' value=''></td><td><input class='form-control text-box single-line' id='option_" + i + "'  type='text' value='" + ress[i] + "'></td></tr>");
+                    TermCount1 = i + 1;
+                }
+
+            }
+            $("#tblrowindex2").val(rowindex);
+
+        }
+        function closemodelpopup() {
+
+            var rowindex = $("#tblrowindex").val();
+
+            // $("#lstFormField_" + rowindex + "__Label").val($("#Label").val());
+            //$("#lstFormField_" + rowindex + "__TypeID").val($("#TypeID :selected").val()).change();
+            //$("#lstFormField_" + rowindex + "__dbcolumn").val($("#dbcolumn").val());
+            $("#lstFormField_" + rowindex + "__dbcolumnread").val($("#dbcolumnread").val());
+            $("#lstFormField_" + rowindex + "__min").val($("#min").val());
+            $("#lstFormField_" + rowindex + "__max").val($("#max").val());
+            $("#lstFormField_" + rowindex + "__maxlength").val($("#maxlength").val());
+            $("#lstFormField_" + rowindex + "__defaultvalue").val($("#defaultvalue").val());
+            $("#lstFormField_" + rowindex + "__height").val($("#height").val());
+            $("#lstFormField_" + rowindex + "__width").val($("#width").val());
+            $("#lstFormField_" + rowindex + "__help").val($("#help").val());
+
+            var flag = 0;
+
+            if ($("#Flag1").is(":checked")) {
+                flag = flag + 1;
+            }
+            if ($("#Flag2").is(":checked")) {
+                flag = flag + 2;
+            }
+            if ($("#Flag3").is(":checked")) {
+                flag = flag + 4;
+            }
+            if ($("#Flag4").is(":checked")) {
+                flag = flag + 8;
+            }
+            if ($("#Flag5").is(":checked")) {
+                flag = flag + 16;
+            }
+            if ($("#Flag6").is(":checked")) {
+                flag = flag + 32;
+            }
+            if ($("#Flag7").is(":checked")) {
+                flag = flag + 64;
+            }
+            if ($("#Flag8").is(":checked")) {
+                flag = flag + 128;
+            }
+            if ($("#Flag9").is(":checked")) {
+                flag = flag + 256;
+            }
+            $("#lstFormField_" + rowindex + "__Flags").val(flag);
+
+            var rss =@pform_id;
+            if (rss > 0) {
+                $("#btncreate").html("<i class='fa fa-dot-circle-o'></i > Save & Next");
+
+            }
+    }
+
+        function closemodelpopup1() {
+
+            var rowindex = $("#tblrowindex1").val();
+
+            $("#lstFormField_" + rowindex + "__dbtablelov").val($("#dbtablelov").val());
+            $("#lstFormField_" + rowindex + "__lovvaluefield").val($("#lovvaluefield").val());
+            $("#lstFormField_" + rowindex + "__dbcolumnreadlov").val($("#dbcolumnreadlov").val());
+            $("#lstFormField_" + rowindex + "__dbwherelov").val($("#dbwherelov").val());
+            $("#lstFormField_" + rowindex + "__lovgroupfield").val($("#lovgroupfield").val());
+            $("#lstFormField_" + rowindex + "__dborderlov").val($("#dborderlov").val());
+
+             var rss =@pform_id;
+            if (rss > 0) {
+                $("#btncreate").html("<i class='fa fa-dot-circle-o'></i > Save & Next");
+
+            }
+
+        }
+        function closemodelpopup2() {
+
+            var rowindex = $("#tblrowindex2").val();
+            var resval = "";
+            $('#dataTable1 tr:gt(0)').each(function () {
+                var cid = this.id.substring(2);
+
+                var res = $("#option_" + cid).val();
+                if (resval == "") {
+                    resval = res;
+                }
+                else {
+                    resval = resval + "," + res;
+
+                }
+
+
+                 var rss =@pform_id;
+            if (rss > 0) {
+                $("#btncreate").html("<i class='fa fa-dot-circle-o'></i > Save & Next");
+
+            }
+            });
+            $("#lstFormField_" + rowindex + "__options").val(resval);
+
+
+        }
+
+        function dec2bin(dec)
+        {
+            return (dec >>> 0).toString(2);
+        }
+</script>
+}
+
+
+@Html.Partial("~/Views/Shared/AdminPartialView.cshtml", pform_id)
+
+
+
+<div class="row">
+    <div class="col-lg-12">
+        @if (TempData["message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert" id="lblmsg">
+                @TempData["message"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg").hide();
+                    }, 15000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["alert"] != null)
+        {
+            <div class="alert alert-block alert-danger alert-dismissible fade show" role="alert" id="lblmsg1">
+                @TempData["alert"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg1").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-block alert-warning alert-dismissible fade show" role="alert" id="lblmsg2">
+                @TempData["error"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg2").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+</div>
+
+
+<div class="row">
+    <div class="col-lg-12">
+
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i> Data definition
+
+            </div>
+            <div class="card-body">
+                <div class="row">
+
+                    <div class="col-lg-12">
+                        @using (Html.BeginForm("FormDataDefination", "AdminPanel", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                        {
+                            @Html.AntiForgeryToken()
+
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            @Html.HiddenFor(model => model.ID, new { htmlAttributes = new { @class = "form-control" } })
+                            @Html.HiddenFor(model => model.FormID, new { @class = "form-control", @id = "hdnFormId", })
+
+                            <section class="panel">
+
+                                <div class="panel-body">
+
+                                    <div class="form-group">
+                                        @Html.Label("Add number of blank rows")
+                                        <input type="number" class="form-control" id="numblankrows" />
+                                    </div>
+
+                                    <div class="form-group">
+
+                                        <button type="button" class="btn btn-sm btn-primary top" id="addrow" onclick="add('dataTable')">
+                                            Add
+                                        </button>
+                                    </div>
+
+                                    <div style="overflow-x:auto;">
+
+                                        <table id="dataTable" cellpadding="0" cellspacing="0" border="0" class="display table table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th>@Html.DisplayName("Select")</th>
+                                                    <th>@Html.DisplayName("Field Name")</th>
+                                                    <th>@Html.DisplayName("Column Name")</th>
+                                                    <th>@Html.DisplayName("Type Of Data")</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="tbody">
+                                                @{
+                                                    int formfieldrowcount = -1;
+                                                    int lov = 0;
+                                                    if (Model != null && Model.lstFormField != null && Model.lstFormField.Count > 0)
+                                                    {
+                                                        for (int ff = 0; ff < Model.lstFormField.Count; ff++)
+                                                        {
+                                                            formfieldrowcount = ff;
+                                                            lov = Convert.ToInt32(Model.lstFormField[ff].TypeID);
+                                                            <tr id="filedrow_@ff">
+                                                                @Html.HiddenFor(Model => Model.lstFormField[ff].ID)
+                                                                @Html.HiddenFor(Model => Model.lstFormField[ff].FormID)
+                                                                @Html.HiddenFor(Model => Model.lstFormField[ff].dbcolumnread)
+                                                                @Html.HiddenFor(Model => Model.lstFormField[ff].min)
+                                                                @Html.HiddenFor(Model => Model.lstFormField[ff].max)
+                                                                @Html.HiddenFor(Model => Model.lstFormField[ff].maxlength)
+                                                                @Html.HiddenFor(Model => Model.lstFormField[ff].dbtablelov)
+                                                                @Html.HiddenFor(Model => Model.lstFormField[ff].lovvaluefield)
+                                                                @Html.HiddenFor(Model => Model.lstFormField[ff].dbcolumnreadlov)
+                                                                @Html.HiddenFor(Model => Model.lstFormField[ff].dbwherelov)
+                                                                @Html.HiddenFor(Model => Model.lstFormField[ff].lovgroupfield)
+                                                                @Html.HiddenFor(Model => Model.lstFormField[ff].dborderlov)
+                                                                @Html.HiddenFor(Model => Model.lstFormField[ff].defaultvalue)
+                                                                @Html.HiddenFor(Model => Model.lstFormField[ff].height)
+                                                                @Html.HiddenFor(Model => Model.lstFormField[ff].width)
+                                                                @Html.HiddenFor(Model => Model.lstFormField[ff].help)
+                                                                @Html.HiddenFor(Model => Model.lstFormField[ff].options)
+                                                                @Html.HiddenFor(Model => Model.lstFormField[ff].Flags)
+
+                                                                <td>@Html.CheckBoxFor(Model => Model.lstFormField[ff].Istrash)</td>
+                                                                <td>@Html.EditorFor(Model => Model.lstFormField[ff].Label, new { htmlAttributes = new { @class = "form-control check" } })</td>
+                                                                <td>@Html.EditorFor(Model => Model.lstFormField[ff].dbcolumn, new { htmlAttributes = new { @class = "form-control check" } })</td>
+                                                                <td>@Html.DropDownListFor(Model => Model.lstFormField[ff].TypeID, Model.lst_type, new { @class = "form-control lov check", @id = "TypeID_" + @ff })</td>
+                                                                <td>
+
+                                                                    <span onclick="openmodelpopup(@ff)" data-toggle="modal" data-target="#formfieldModal" data-indexid="@ff" class="btn btn-sm btn-primary">More Options</span>
+
+                                                                    <span onclick="openmodelpopup1(@ff)" data-toggle="modal" data-target="#listfieldModal" data-indexid="@ff" class="btn btn-sm btn-success" id="lov_@ff" style="display:none">LOV Setting</span>
+
+                                                                    &nbsp;
+
+                                                                    <span onclick="openmodelpopup2(@ff)" data-toggle="modal" data-target="#listStaticfieldModal" data-indexid="@ff" class="btn btn-sm btn-success" id="Slov_@ff" style="display:none">LOV Setting</span>
+
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    }
+                                                    <input type="hidden" id="formfieldrowcount" value="@formfieldrowcount" />
+                                                }
+                                            </tbody>
+                                        </table>
+
+                                    </div>
+                                    <tr>
+                                        <td>
+                                            <input type="button" value="Add Item" onclick="addRow('dataTable')" class="btn btn-sm btn-success dropdown-toggle btn-mini" />
+                                        </td>
+                                        <td>
+                                            <input type="button" value="Delete" onclick="deleteRow('dataTable')" class="btn btn-sm btn-danger btn-mini" />
+                                        </td>
+                                    </tr>
+
+                                </div>
+
+                            </section>
+                            <br />
+                            <div class="card-footer">
+                                <button type="submit" class="btn btn-sm btn-primary" id="btncreate">
+                                    <i class="fa fa-dot-circle-o"></i> Next
+                                </button>
+                            </div>
+
+                        }
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- field model popup  data-toggle="modal" data-target="#formfieldModal" -->
+<div class="modal fade" id="formfieldModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-primary" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">More option</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="formfieldModalbody">
+                @* @Html.Label("Label")
+                            @Html.EditorFor(Model => Model.Label, new { htmlAttributes = new { @class = "form-control" } })
+                           @Html.Label("Type")
+                    @Html.DropDownListFor(Model => Model.TypeID, Model.lst_type, new { @class = "form-control" })
+                    @Html.Label("Database Column")
+                    @Html.EditorFor(Model => Model.dbcolumn, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.Label("Database Column Read")
+                    @Html.EditorFor(Model => Model.dbcolumnread, new { htmlAttributes = new { @class = "form-control" } })*@
+
+
+                @Html.Label("Property")
+
+
+                <div class="row">
+                    <div class="btn-group form-control">
+                        <button type="button" class="btn btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Property
+                        </button>
+                        <div class="dropdown-menu" x-placement="bottom-start" style="position: absolute; transform: translate3d(0px, 34px, 0px); top: 0px; left: 0px; will-change: transform;">
+                            <label class="dropdown-item"> @Html.CheckBoxFor(Model => Model.Flag1, new { @value = "1" }) Required </label>
+                            <label class="dropdown-item"> @Html.CheckBoxFor(Model => Model.Flag2, new { @value = "2" }) Read Only </label>
+                            <label class="dropdown-item"> @Html.CheckBoxFor(Model => Model.Flag3, new { @value = "4" }) Show in Form </label>
+                            <label class="dropdown-item"> @Html.CheckBoxFor(Model => Model.Flag4, new { @value = "8" }) Show in Items List </label>
+                            <label class="dropdown-item"> @Html.CheckBoxFor(Model => Model.Flag5, new { @value = "16" }) Show in View </label>
+                            <label class="dropdown-item"> @Html.CheckBoxFor(Model => Model.Flag6, new { @value = "32" }) Show in Data Table Details Row (if enabled)</label>
+                            <label class="dropdown-item"> @Html.CheckBoxFor(Model => Model.Flag7, new { @value = "64" }) Allow in Quick Search</label>
+                            <label class="dropdown-item"> @Html.CheckBoxFor(Model => Model.Flag8, new { @value = "128" }) Allow in Advanced Search</label>
+                            <label class="dropdown-item"> @Html.CheckBoxFor(Model => Model.Flag9, new { @value = "256" }) Sortable </label>
+                        </div>
+                    </div>
+                </div>
+                @*<div class="checkbox">
+                        <label>
+                            @Html.CheckBoxFor(Model => Model.Flag6) Show in Data Table Details Row (if enabled)
+                        </label>
+                       </div>
+                       <div class="checkbox">
+                        <label>
+                            @Html.CheckBoxFor(Model => Model.Flag7) Allow in Quick Search
+                        </label>
+                        </div>
+                     <div class="checkbox">
+                        <label>
+                            @Html.CheckBoxFor(Model => Model.Flag8) Allow in Advanced Search
+                        </label>
+                    </div>
+                    <div class="checkbox">
+                        <label>
+                            @Html.CheckBoxFor(Model => Model.Flag9) Sortable
+                        </label>
+                    </div>*@
+
+                @Html.Label("Min")
+                @Html.EditorFor(Model => Model.min, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.Label("Max")
+                @Html.EditorFor(Model => Model.max, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.Label("Max Length")
+                @Html.EditorFor(Model => Model.maxlength, new { htmlAttributes = new { @class = "form-control" } })
+
+                @Html.Label("defaultvalue")
+                @Html.EditorFor(Model => Model.defaultvalue, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.Label("Height")
+                @Html.EditorFor(Model => Model.height, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.Label("Width")
+                @Html.EditorFor(Model => Model.width, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.Label("Help")
+                @Html.TextAreaFor(Model => Model.help, new { @class = "form-control" })
+
+            </div>
+            <div class="modal-footer">
+                <input type="hidden" id="tblrowindex" value="" />
+                <button type="button" class="btn btn-secondary" onclick="" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" data-dismiss="modal" id="formfieldmodelsave" onclick="closemodelpopup()">Save</button>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+
+
+<!-- /.field modal -->
+
+
+
+<div class="modal fade" id="listfieldModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-primary" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">List of value fields</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="formfieldModalbody">
+
+
+                @Html.Label("dbtablelov")
+                @Html.EditorFor(Model => Model.dbtablelov, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.Label("lovvaluefield")
+                @Html.EditorFor(Model => Model.lovvaluefield, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.Label("dbcolumnreadlov")
+                @Html.EditorFor(Model => Model.dbcolumnreadlov, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.Label("dbwherelov")
+                @Html.EditorFor(Model => Model.dbwherelov, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.Label("lovgroupfield")
+                @Html.EditorFor(Model => Model.lovgroupfield, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.Label("dborderlov")
+                @Html.EditorFor(Model => Model.dborderlov, new { htmlAttributes = new { @class = "form-control" } })
+
+
+            </div>
+            <div class="modal-footer">
+                <input type="hidden" id="tblrowindex1" value="" />
+                <button type="button" class="btn btn-secondary" onclick="" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" data-dismiss="modal" id="formfieldmodelsave" onclick="closemodelpopup1()">Save</button>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+
+
+<div class="modal fade" id="listStaticfieldModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-primary" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">List of value fields Static</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="formfieldModalbody">
+
+                <div style="overflow-x:auto;">
+
+                    <table id="dataTable1" cellpadding="0" cellspacing="0" border="0" class="display table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>@Html.DisplayName("Select")</th>
+                                <th>@Html.DisplayName("Field Name")</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ttbody"></tbody>
+                    </table>
+
+                </div>
+                <tr>
+                    <td>
+                        <input type="button" value="Add Item" onclick="addRoww('dataTable1')" class="btn btn-sm btn-success dropdown-toggle btn-mini" />
+                    </td>
+                    <td>
+                        <input type="button" value="Delete" onclick="deleteRoww('dataTable1')" class="btn btn-sm btn-danger btn-mini" />
+                    </td>
+                </tr>
+
+
+
+            </div>
+            <div class="modal-footer">
+                <input type="hidden" id="tblrowindex2" value="" />
+                <button type="button" class="btn btn-secondary" onclick="" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" data-dismiss="modal" id="listfieldmodelsave" onclick="closemodelpopup2()">Save</button>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>

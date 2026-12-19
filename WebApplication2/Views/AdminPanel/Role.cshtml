@@ -1,0 +1,184 @@
+﻿@model WebApplication2.Models.RoleListViewModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int pform_id = 0;
+
+}
+@section scripts
+    {
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+            var table = $("#example").DataTable();
+        });
+    </script>
+}
+
+<div class="row">
+    <div class="col-lg-12">
+        @if (TempData["message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert" id="lblmsg">
+                @TempData["message"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg").hide();
+                    }, 15000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["alert"] != null)
+        {
+            <div class="alert alert-block alert-danger alert-dismissible fade show" role="alert" id="lblmsg1">
+                @TempData["alert"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg1").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-block alert-warning alert-dismissible fade show" role="alert" id="lblmsg2">
+                @TempData["error"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg2").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+</div>
+
+@using (Html.BeginForm("Role", "AdminPanel", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(Model => Model.RoleID)
+
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-align-justify"></i>Create Role
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            @Html.LabelFor(model => model.Title)
+                            <span style="color:red">*</span>
+                            @Html.EditorFor(model => model.Title, new { htmlAttributes = new { @class = "form-control" } })
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+                        <div class="col-lg-6">
+                            @Html.LabelFor(model => model.Glyph)
+                            @Html.EditorFor(model => model.Glyph, new { htmlAttributes = new { @class = "form-control" } })
+                            <span asp-validation-for="Glyph" class="text-danger"></span>
+                        </div>
+                        <div class="col-lg-6">
+                            @Html.LabelFor(model => model.Description)
+                            @Html.TextAreaFor(Model => Model.Description, new { @class = "form-control" })
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+                        <div class="col-lg-6">
+                            <br />
+                            @Html.CheckBoxFor(model => model.Enabled, new { htmlAttributes = new { @class = "form-control" } })
+                            @Html.LabelFor(model => model.Enabled)
+                            <span asp-validation-for="Enabled" class="text-danger"></span>
+                        </div>
+
+                        @*<input type="submit" value="Create" class="btn btn-primary" />*@
+
+                    </div>
+                    <br />
+                    <div class="card-footer">
+                        <input type="submit" class="btn btn-sm btn-primary" name="btncmd" value="Submit" id="btnsbmit" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-align-justify"></i>View Role Creation
+                </div>
+                @{
+                    int pnlgrpcount = -1;
+                    <div class="card-body" style="overflow: scroll;">
+
+                        <table cellpadding="0" cellspacing="0" border="0" id="example" class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Glyph</th>
+                                    <th>Description</th>
+                                    <th>Enabled</th>
+                                    <th>Edit</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl_create_pnl">
+                                @if (Model != null && Model.lst_Role != null && Model.lst_Role.Count > 0)
+                                {
+
+                                    for (int p = 0; p < Model.lst_Role.Count; p++)
+                                    {
+                                        <tr id="tbl_pnl_row_@p">
+                                            @Html.HiddenFor(Model => Model.lst_Role[p].RoleID)
+                                            @Html.HiddenFor(Model => Model.lst_Role[p].Title)
+                                            @Html.HiddenFor(Model => Model.lst_Role[p].Glyph)
+                                            @Html.HiddenFor(Model => Model.lst_Role[p].Description)
+                                            @Html.HiddenFor(Model => Model.lst_Role[p].Enabled)
+                                            <td>
+                                                @Html.DisplayFor(Model => Model.lst_Role[p].Title)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(Model => Model.lst_Role[p].Glyph)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(Model => Model.lst_Role[p].Description)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(Model => Model.lst_Role[p].Enabled)
+                                            </td>
+                                            <td><a href="~/AdminPanel/Role?id=@Model.lst_Role[p].RoleID">Edit</a></td>
+                                        </tr>
+
+                                        { pnlgrpcount = p; }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    if (pnlgrpcount != null)
+                    {
+                        <input type="hidden" id="panel_count" value="@pnlgrpcount" />
+                    }
+                }
+            </div>
+        </div>
+    </div>
+}
+

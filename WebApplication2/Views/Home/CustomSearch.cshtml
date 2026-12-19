@@ -1,0 +1,262 @@
+﻿@model WebApplication2.Models.AppViewModel
+
+@{
+    ViewData["Title"] = "CustomSearch";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+    int pform_id = 0;
+    if (Model.FormId != null)
+    {
+        pform_id = (int)Model.FormId;
+    }
+}
+
+
+@Html.Partial("~/Views/Shared/UserPartialView.cshtml", pform_id)
+
+
+<div class="row">
+    <div class="col-lg-12">
+        @if (TempData["message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert" id="lblmsg">
+                @TempData["message"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg").hide();
+                    }, 15000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["alert"] != null)
+        {
+            <div class="alert alert-block alert-danger alert-dismissible fade show" role="alert" id="lblmsg1">
+                @TempData["alert"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg1").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-block alert-warning alert-dismissible fade show" role="alert" id="lblmsg2">
+                @TempData["error"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg2").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+</div>
+
+
+<form asp-controller="Home" asp-action="DataView" method="post" enctype="multipart/form-data" class="form-horizontal">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    @if (Model != null && Model.lst_FormCantrol != null && Model.lst_FormCantrol.Count > 0)
+    {
+        @Html.HiddenFor(Model => Model.FormId)
+        @Html.HiddenFor(Model => Model.Defult_form_id)
+
+        for (int fc = 0; fc < Model.lst_FormCantrol.Count; fc++)
+        {
+            @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].ID)
+            @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].dbtable)
+            @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].data_row_id)
+            if (Model.lst_FormCantrol[fc] != null && Model.lst_FormCantrol[fc].lst_FormField != null && Model.lst_FormCantrol[fc].lst_FormField.Count > 0)
+            {
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fa fa-edit"></i><strong>@Model.lst_FormCantrol[fc].Title</strong>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+
+                                    @for (int ff = 0; ff < Model.lst_FormCantrol[fc].lst_FormField.Count; ff++)
+                                    {
+                                        try
+                                        {
+                                            if (Model.lst_FormCantrol[fc] != null && Model.lst_FormCantrol[fc].lst_FormField != null && Model.lst_FormCantrol[fc].lst_FormField.Count > 0 && Model.lst_FormCantrol[fc].lst_FormField[ff] != null && Model.lst_FormCantrol[fc].lst_FormField[ff].lst_Flags != null && Model.lst_FormCantrol[fc].lst_FormField[ff].lst_Flags.Count > 0 && Model.lst_FormCantrol[fc].lst_FormField[ff].lst_Flags.Contains(64))
+                                            {
+                                                string FieldType = ""; string Req = Model.lst_FormCantrol[fc].lst_FormField[ff].cssclassreq; if (Model.lst_FormCantrol[fc].lst_FormField[ff] != null && Model.lst_FormCantrol[fc].lst_FormField[ff].obj_FormFieldType != null && Model.lst_FormCantrol[fc].lst_FormField[ff].obj_FormFieldType.xmlname != null) { FieldType = Model.lst_FormCantrol[fc].lst_FormField[ff].obj_FormFieldType.xmlname; }@Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].obj_FormFieldType.xmlname) @Html.HiddenFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].Label) @Html.HiddenFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].dbcolumnread) if (FieldType == "textmultiline")
+                                                { <div class="form-group @Model.lst_FormCantrol[fc].lst_FormField[ff].widthClass">
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].ID)
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].FormID)
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].dbcolumn)
+
+                                                        @Html.Label(Model.lst_FormCantrol[fc].lst_FormField[ff].Label)
+                                                        @Html.TextAreaFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].defaultvalue, new { @class = "form-control " + @Req })
+                                                        @Html.ValidationMessageFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].Label, "", new { @class = "text-danger " + @Model.lst_FormCantrol[fc].lst_FormField[ff].cssclassreq })
+                                                    </div>
+                                                }
+                                                else if (FieldType == "boolean")
+                                                {
+                                                    if (false)
+                                                    {
+                                                        <div class="form-group @Model.lst_FormCantrol[fc].lst_FormField[ff].widthClass">
+                                                            @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].ID)
+                                                            @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].FormID)
+                                                            @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].dbcolumn)
+
+                                                            @Html.Label(Model.lst_FormCantrol[fc].lst_FormField[ff].Label)
+                                                            @Html.EditorFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].boolvalue, new { htmlAttributes = new { @type = "checkbox" } })
+                                                            @Html.ValidationMessageFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                        </div>
+                                                    }
+                                                }
+                                                else if (FieldType == "datetime")
+                                                {
+                                                    <div class="form-group @Model.lst_FormCantrol[fc].lst_FormField[ff].widthClass">
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].ID)
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].FormID)
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].dbcolumn)
+
+                                                        @Html.Label(Model.lst_FormCantrol[fc].lst_FormField[ff].Label)
+                                                        @Html.EditorFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].defaultvalue, new { htmlAttributes = new { @type = "date", @class = "form-control " + @Req } })
+                                                        @Html.ValidationMessageFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                    </div>
+                                                }
+                                                else if (FieldType == "html")
+                                                {
+                                                    if (false)
+                                                    {
+                                                        <div class="form-group @Model.lst_FormCantrol[fc].lst_FormField[ff].widthClass">
+                                                            @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].ID)
+                                                            @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].FormID)
+                                                            @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].dbcolumn)
+
+                                                            @Html.Label(Model.lst_FormCantrol[fc].lst_FormField[ff].Label)
+                                                            @Html.TextAreaFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].defaultvalue, new { @class = "form-control " + @Req })
+                                                            @Html.ValidationMessageFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                        </div>
+                                                    }
+                                                }
+                                                else if (FieldType == "time")
+                                                {
+                                                    <div class="form-group @Model.lst_FormCantrol[fc].lst_FormField[ff].widthClass">
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].ID)
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].FormID)
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].dbcolumn)
+
+                                                        @Html.Label(Model.lst_FormCantrol[fc].lst_FormField[ff].Label)
+                                                        @Html.EditorFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].defaultvalue, new { htmlAttributes = new { @type = "time", @class = "form-control " + @Req } })
+                                                        @Html.ValidationMessageFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                    </div>
+                                                }
+                                                else if (FieldType == "image" || FieldType == "document")
+                                                {
+                                                    if (false)
+                                                    {
+                                                        <div class="form-group @Model.lst_FormCantrol[fc].lst_FormField[ff].widthClass">
+                                                            @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].ID)
+                                                            @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].FormID)
+                                                            @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].dbcolumn)
+
+                                                            @Html.Label(Model.lst_FormCantrol[fc].lst_FormField[ff].Label)
+                                                            @Html.EditorFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].File, new { htmlAttributes = new { @type = "file", @class = "form-control " + @Req } })
+                                                            @Html.ValidationMessageFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                        </div>
+                                                    }
+                                                }
+                                                else if (FieldType == "integer" || FieldType == "decimal")
+                                                {
+                                                    <div class="form-group @Model.lst_FormCantrol[fc].lst_FormField[ff].widthClass">
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].ID)
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].FormID)
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].dbcolumn)
+
+                                                        @Html.Label(Model.lst_FormCantrol[fc].lst_FormField[ff].Label)
+                                                        @Html.EditorFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].defaultvalue, new { htmlAttributes = new { @type = "number", @class = "form-control " + @Req } })
+                                                        @Html.ValidationMessageFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                    </div>
+                                                }
+                                                else if (FieldType == "email")
+                                                {
+                                                    <div class="form-group @Model.lst_FormCantrol[fc].lst_FormField[ff].widthClass">
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].ID)
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].FormID)
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].dbcolumn)
+
+                                                        @Html.Label(Model.lst_FormCantrol[fc].lst_FormField[ff].Label)
+                                                        @Html.EditorFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].defaultvalue, new { htmlAttributes = new { @type = "email", @class = "form-control email " + @Req } })
+                                                        @Html.ValidationMessageFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                    </div>
+                                                }
+                                                else if (FieldType == "date")
+                                                {
+                                                    <div class="form-group @Model.lst_FormCantrol[fc].lst_FormField[ff].widthClass">
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].ID)
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].FormID)
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].dbcolumn)
+
+                                                        @Html.Label(Model.lst_FormCantrol[fc].lst_FormField[ff].Label)
+                                                        @Html.EditorFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].defaultvalue, new { htmlAttributes = new { @type = "date", @class = "form-control " + @Req } })
+                                                        @Html.ValidationMessageFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                    </div>
+                                                }
+                                                else if (FieldType == "lov")
+                                                {
+                                                    <div class="form-group @Model.lst_FormCantrol[fc].lst_FormField[ff].widthClass">
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].ID)
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].FormID)
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].dbcolumn)
+
+                                                        @Html.Label(Model.lst_FormCantrol[fc].lst_FormField[ff].Label)
+                                                        @Html.DropDownListFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].defaultvalue, Model.lst_FormCantrol[fc].lst_FormField[ff].sli_lst, new { @class = "form-control " + @Req })
+                                                        @Html.ValidationMessageFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div class="form-group @Model.lst_FormCantrol[fc].lst_FormField[ff].widthClass">
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].ID)
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].FormID)
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[fc].lst_FormField[ff].dbcolumn)
+
+                                                        @Html.Label(Model.lst_FormCantrol[fc].lst_FormField[ff].Label)
+                                                        @Html.EditorFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].defaultvalue, new { htmlAttributes = new { @class = "form-control " + @Req } })
+                                                        @Html.ValidationMessageFor(model => Model.lst_FormCantrol[fc].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                    </div>
+                                                }
+                                            }
+                                        }
+                                        catch (Exception ex)
+                                        { }
+                                    }
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <input type="submit" class="btn btn-sm btn-primary" name="btncmd" value="Search" id="btnsub" />
+                                <button type="button" class="btn btn-sm btn-danger" name="btncmd">Reset</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+
+    }
+</form>

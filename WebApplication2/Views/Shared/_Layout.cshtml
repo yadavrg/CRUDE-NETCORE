@@ -1,0 +1,276 @@
+﻿<!DOCTYPE html>
+<!--
+* CoreUI - Free Bootstrap Admin Template
+* version v2.0.0
+* link https://coreui.io
+* Copyright (c) 2018 creativeLabs Łukasz Holeczek
+* Licensed under MIT (https://coreui.io/license)
+-->
+
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <meta name="description" content="CoreUI - Open Source Bootstrap Admin Template">
+    <meta name="author" content="Łukasz Holeczek">
+    <meta name="keyword" content="Bootstrap,Admin,Template,Open,Source,jQuery,CSS,HTML,RWD,Dashboard">
+    <title>CoreUI Free Bootstrap Admin Template</title>
+    <!-- Icons-->
+    <link href="~/lib/coreui/icons/css/coreui-icons.min.css" rel="stylesheet">
+    <link href="~/lib/flag-icon-css/css/flag-icon.min.css" rel="stylesheet">
+    <link href="~/lib/font-awesome/css/font-awesome.min.css" rel="stylesheet">
+    <link href="~/lib/simple-line-icons/css/simple-line-icons.css" rel="stylesheet">
+
+    <!--  DataTable -->
+    <link href="~/css/bootstrap.css" rel="stylesheet" />
+    <link href="~/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+
+    <!-- Main styles for this application-->
+    <link href="~/css/style.css" rel="stylesheet">
+    <link href="~/vendors/pace-progress/css/pace.min.css" rel="stylesheet">
+    <link href="~/css/select2.min.css" rel="stylesheet" />
+
+    <link href="~/css/jquery.dataTables.min.css" rel="stylesheet" />
+    <link href="~/css/rowReorder.dataTables.min.css" rel="stylesheet" />
+    <link href="~/css/responsive.dataTables.min.css" rel="stylesheet" />
+
+
+    <!--html editer-->
+    <link href="~/css/jquery-te-1.4.0.css" rel="stylesheet" />
+
+    <!-- Custom -->
+    <link href="~/css/Custom.css" rel="stylesheet" />
+
+
+</head>
+<body class="app header-fixed sidebar-fixed aside-menu-fixed sidebar-lg-show brand-minimized sidebar-minimized" id="htmlbodytag">
+    <header class="app-header navbar">
+        <button class="navbar-toggler sidebar-toggler d-lg-none mr-auto" type="button" data-toggle="sidebar-show">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <a class="navbar-brand" href="#">
+            <img class="navbar-brand-full" src="~/images/brand/logo.svg" width="89" height="25" alt="CoreUI Logo">
+            <img class="navbar-brand-minimized" src="~/images/brand/sygnet.svg" width="30" height="30" alt="CoreUI Logo">
+        </a>
+        <button class="navbar-toggler sidebar-toggler d-md-down-none" type="button" data-toggle="sidebar-lg-show">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <ul class="nav navbar-nav d-md-down-none">
+            <li class="nav-item px-2"><a class="nav-link" asp-controller="Home" asp-action="Allform">Dashboard</a></li>
+            <li class="nav-item px-2"><a class="nav-link" asp-controller="AdminPanel" asp-action="FormCreation" asp-route-id="0">Create New Data View</a></li>
+        </ul>
+        <ul class="nav navbar-nav ml-auto">
+            <li class="nav-item d-md-down-none">
+                <a class="nav-link" href="#">
+                    <i class="icon-bell"></i>
+                    <span class="badge badge-pill badge-danger">5</span>
+                </a>
+            </li>
+            <li class="nav-item d-md-down-none">
+                <a class="nav-link" href="#">
+                    <i class="icon-list"></i>
+                </a>
+            </li>
+            <li class="nav-item d-md-down-none">
+                <a class="nav-link" href="#">
+                    <i class="icon-location-pin"></i>
+                </a>
+            </li>
+            <li class="nav-item dropdown">
+                <a class="nav-link" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">
+                    <img class="img-avatar" src="~/images/avatars/6.jpg" alt="admin@bootstrapmaster.com">
+                </a>
+                <div class="dropdown-menu dropdown-menu-right">
+                    <div class="dropdown-header text-center">
+                        <strong>Account</strong>
+                    </div>
+                    <a class="dropdown-item" href="#">
+                        <i class="fa fa-bell-o"></i> Updates
+                        <span class="badge badge-info">42</span>
+                    </a>
+                    <a class="dropdown-item" href="#">
+                        <i class="fa fa-envelope-o"></i> Messages
+                        <span class="badge badge-success">42</span>
+                    </a>
+                    <a class="dropdown-item" href="#">
+                        <i class="fa fa-tasks"></i> Tasks
+                        <span class="badge badge-danger">42</span>
+                    </a>
+                    <a class="dropdown-item" href="#">
+                        <i class="fa fa-comments"></i> Comments
+                        <span class="badge badge-warning">42</span>
+                    </a>
+                    <div class="dropdown-header text-center">
+                        <strong>Settings</strong>
+                    </div>
+                    <a class="dropdown-item" href="#">
+                        <i class="fa fa-user"></i> Profile
+                    </a>
+                    <a class="dropdown-item" href="#">
+                        <i class="fa fa-wrench"></i> Settings
+                    </a>
+                    <a class="dropdown-item" href="#">
+                        <i class="fa fa-usd"></i> Payments
+                        <span class="badge badge-secondary">42</span>
+                    </a>
+                    <a class="dropdown-item" href="#">
+                        <i class="fa fa-file"></i> Projects
+                        <span class="badge badge-primary">42</span>
+                    </a>
+                    <div class="divider"></div>
+                    <a class="dropdown-item" href="#">
+                        <i class="fa fa-shield"></i> Lock Account
+                    </a>
+                    <a class="dropdown-item" href="/User/LogOut">
+                        <i class="fa fa-lock"></i> Logout
+                    </a>
+                </div>
+            </li>
+        </ul>
+        <button class="navbar-toggler aside-menu-toggler d-md-down-none" type="button" data-toggle="aside-menu-lg-show">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <button class="navbar-toggler aside-menu-toggler d-lg-none" type="button" data-toggle="aside-menu-show">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+    </header>
+
+    <div class="app-body">
+        <div class="sidebar">
+            <nav class="sidebar-nav">
+                <ul class="nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="~/Home/Allform">
+                            <i class="nav-icon icon-speedometer"></i> Dashboard
+                            @*<span class="badge badge-primary">NEW</span>*@
+                        </a>
+                    </li>
+                    <li class="nav-title">Designer</li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="Allform"> <i class="nav-icon icon-screen-desktop"></i> Forms</a>
+                    </li>
+
+                    <li class="nav-title">App Wizard</li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="AdminPanel" asp-action="FormCreation"> <i class="nav-icon icon-settings"></i> New App</a>
+                    </li>
+                    <li class="nav-title">Menu Bar</li>
+                    <li class="nav-item nav-dropdown">
+                        <a class="nav-link nav-dropdown-toggle" href="#"><i class="nav-icon icon-puzzle"></i> Menu Bar</a>
+                        <ul class="nav-dropdown-items">
+                            <li class="nav-item"><a class="nav-link" asp-controller="AdminPanel" asp-action="MenuCreation"><i class="nav-icon icon-puzzle"></i> Create Menu</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="AdminPanel" asp-action="MenuItemCreation"><i class="nav-icon icon-puzzle"></i> Create Menu Item</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="AdminPanel" asp-action="Configuration"><i class="nav-icon icon-puzzle"></i> Configuration</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item nav-dropdown">
+                        <a class="nav-link nav-dropdown-toggle" href="#"><i class="nav-icon icon-anchor"></i> Role Management</a>
+                        <ul class="nav-dropdown-items">
+
+                            <li class="nav-item">  <a class="nav-link" asp-controller="AdminPanel" asp-action="UserCreation"><i class="nav-icon icon-screen-desktop"></i> User Creation</a></li>
+
+<li class="nav-item"><a class="nav-link" asp-controller="AdminPanel" asp-action="Role"><i class="nav-icon icon-anchor"></i>Role</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="AdminPanel" asp-action="PermissionSegment"><i class="nav-icon icon-anchor"></i> Permission Segment</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="AdminPanel" asp-action="RolePermission"><i class="nav-icon icon-anchor"></i> Role Permission</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="AdminPanel" asp-action="ManageUserRole"><i class="nav-icon icon-anchor"></i> User Role Assign</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item nav-dropdown">
+                        <a class="nav-link nav-dropdown-toggle" href="#"><i class="nav-icon icon-anchor"></i> chart</a>
+                        <ul class="nav-dropdown-items">
+
+                            <li class="nav-item">  <a class="nav-link" asp-controller="AdminPanel" asp-action="Chart"><i class="nav-icon icon-screen-desktop"></i> chart</a></li>
+
+                           
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+            <button class="sidebar-minimizer brand-minimizer" type="button"></button>
+        </div>
+
+
+
+
+        <main class="main">
+            <div class="container-fluid">
+
+                <partial name="_CookieConsentPartial" />
+
+                <div class="animated fadeIn">
+
+                    @RenderBody()
+                    <br />
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer class="app-footer">
+        <div>
+            <span>
+                &copy; @DateTime.Now.Year - Dot Net Core
+            </span>
+        </div>
+        <div class="ml-auto">
+            <span>Powered by</span>
+            <a href="#">Dot Net Core</a>
+        </div>
+    </footer>
+
+    <!-- Bootstrap and necessary plugins-->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/popper.js/dist/umd/popper.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.min.js"></script>
+    <script src="~/lib/pace-progress/pace.min.js"></script>
+    <script src="~/lib/perfect-scrollbar/dist/perfect-scrollbar.min.js"></script>
+    <script src="~/lib/coreui/coreui/dist/js/coreui.min.js"></script>
+    <!-- Plugins and scripts required by this view-->
+    @*<script src="~/lib/chart.js/dist/Chart.min.js"></script>*@
+    <script src="~/lib/coreui/coreui-plugin-chartjs-custom-tooltips/dist/js/custom-tooltips.min.js"></script>
+    @*<script src="~/js/main.js"></script>*@
+
+    <!-- DataTable -->
+    <script src="~/js/jquery-3.3.1.js"></script>
+    <script src="~/js/jquery.dataTables.min.js"></script>
+    <script src="~/js/dataTables.bootstrap4.min.js"></script>
+    <script src="~/js/customvalidation.js"></script>
+
+    <script src="~/js/dataTables.rowReorder.min.js"></script>
+    <script src="~/js/dataTables.responsive.min.js"></script>
+    <script src="~/js/select2.min.js"></script>
+
+
+    <!--html editer-->
+    <script src="~/js/jquery-te-1.4.0.min.js"></script>
+
+
+    <environment include="Development">
+        @*<script src="~/lib/jquery/dist/jquery.js"></script>*@
+        <script src="~/lib/bootstrap/dist/js/bootstrap.js"></script>
+        @*<script src="~/js/site.js" asp-append-version="true"></script>*@
+    </environment>
+    @*<environment exclude="Development">
+        <script src="https://ajax.aspnetcdn.com/ajax/jquery/jquery-3.3.1.min.js"
+                asp-fallback-src="~/lib/jquery/dist/jquery.min.js"
+                asp-fallback-test="window.jQuery"
+                crossorigin="anonymous"
+                integrity="sha384-tsQFqpEReu7ZLhBV2VZlAu7zcOV+rXbYlF2cqB8txI/8aZajjp4Bqd+V6D5IgvKT">
+        </script>
+        <script src="https://ajax.aspnetcdn.com/ajax/bootstrap/3.3.7/bootstrap.min.js"
+                asp-fallback-src="~/lib/bootstrap/dist/js/bootstrap.min.js"
+                asp-fallback-test="window.jQuery && window.jQuery.fn && window.jQuery.fn.modal"
+                crossorigin="anonymous"
+                integrity="sha384-Tc5IQib027qvyjSMfHjOMaLkfuWVxZxUPnCJA7l2mCWNIpG9mGCD8wGNIcPD7Txa">
+        </script>
+        <script src="~/js/site.min.js" asp-append-version="true"></script>
+    </environment>*@
+
+    <script src="~/js/Custom.js"></script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

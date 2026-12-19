@@ -1,0 +1,101 @@
+﻿@model WebApplication2.Models.AppViewModel
+
+@{
+    ViewData["Title"] = "LaunchApp";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int pform_id = 0;
+    if (Model.FormId != null)
+    {
+        pform_id = (int)Model.FormId;
+    }
+}
+
+
+
+
+@Html.Partial("~/Views/Shared/AdminPartialView.cshtml", pform_id)
+
+
+
+
+<div class="row">
+    <div class="col-lg-12">
+        @if (TempData["message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert" id="lblmsg">
+                @TempData["message"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg").hide();
+                    }, 15000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["alert"] != null)
+        {
+            <div class="alert alert-block alert-danger alert-dismissible fade show" role="alert" id="lblmsg1">
+                @TempData["alert"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg1").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-block alert-warning alert-dismissible fade show" role="alert" id="lblmsg2">
+                @TempData["error"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg2").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+</div>
+
+
+<form asp-action="LaunchApp">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    @*@if (Model.FormId > 0)
+        {*@
+    @Html.HiddenFor(Model => Model.AppID)
+    @Html.HiddenFor(Model => Model.FormId)
+
+    <div class="card-footer">
+        <input type="submit" class="btn btn-sm btn-primary" name="btncmd" value="Run" />
+    </div>
+
+    <div class="card-footer" hidden="hidden">
+        <input type="submit" class="btn btn-sm btn-success" name="btncmd" value="customize" />
+    </div>
+
+    @*}
+        else
+        {
+            <div>This application is already running</div>
+        }*@
+
+</form>

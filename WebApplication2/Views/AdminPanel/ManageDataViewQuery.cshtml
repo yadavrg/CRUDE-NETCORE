@@ -1,0 +1,294 @@
+﻿@model WebApplication2.Models.DataViewQueryListViewModel
+
+@{
+    ViewData["Title"] = "ManageDataViewQuery";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int pform_id = 0;
+    if (Model.ViewID != null)
+    {
+        pform_id = (int)Model.ViewID;
+    }
+}
+
+@section scripts
+    {
+    <script type="text/javascript">
+
+
+        $(document).ready(function () {
+
+            var table = $("#example").DataTable();
+        });
+
+
+        /*
+        function AddRow() {
+            try {
+                var rowcount = 0;
+                rowcount = parseInt($("#panel_count").val());
+
+                rowcount = parseInt(rowcount) + 1;
+
+                var rowtext = "<tr id='tbl_pnl_row_" + rowcount + "'><input id='lst_DataViewQuery_" + rowcount + "__QueryID' name='lst_DataViewQuery[" + rowcount + "].QueryID' type='hidden' value=''><td><input data-val='true' data-val-required='The chk_select field is required.' id='lst_DataViewQuery_" + rowcount + "__chk_select' name='lst_DataViewQuery[" + rowcount + "].chk_select' type='checkbox' value='true'></td>  <td><select class='form-control' id='lst_DataViewQuery_" + rowcount + "__QueryGroupID' name='lst_DataViewQuery[" + rowcount + "].QueryGroupID'></select></td> <td><input class='form-control text-box single-line' id='lst_DataViewQuery_" + rowcount + "__Label' name='lst_DataViewQuery[" + rowcount + "].Label' type='text' value=''></td><td><input class='form-control text-box single-line' id='lst_DataViewQuery_" + rowcount + "__Glyph' name='lst_DataViewQuery[" + rowcount + "].Glyph' type='text' value=''></td><td><input class='form-control text-box single-line' id='lst_DataViewQuery_" + rowcount + "__QueryOrder' name='lst_DataViewQuery[" + rowcount + "].QueryOrder' type='number' value='" + rowcount + "'></td><td><input class='form-control text-box single-line' id='lst_DataViewQuery_" + rowcount + "__QueryIdentifier' name='lst_DataViewQuery[" + rowcount + "].QueryIdentifier' type='text' value=''></td><td><textarea class='form-control' id='lst_DataViewQuery_" + rowcount + "__DBWhere' name='lst_DataViewQuery[" + rowcount + "].DBWhere'></textarea></td></tr>";
+
+                $("#tbl_create_pnl").append(rowtext);
+
+                $("#panel_count").val(rowcount)
+
+                    (function (rowcount) { getQueryGroup(rowcount) }(rowcount));
+
+            } catch (e) { }
+        }
+        function DeleteRow() {
+            try {
+                var rowcount = 0;
+                rowcount = parseInt($("#panel_count").val());
+                rowcount = parseInt(rowcount) + 1;
+
+                for (var i = 0; i < rowcount; i++) {
+                    if ($("#lst_DataViewQuery_" + i + "__chk_select").prop("checked") == true) {
+                        $("#tbl_pnl_row_" + i).hide();
+                    }
+                }
+
+            } catch (e) { }
+        }
+        function getQueryGroup(rowid) {
+
+            try {
+                $.ajax({
+                    type: 'GET',
+                    url: '/AdminPanel/getDataViewQueryGroup?ViewID=' + $("#ViewID").val(),
+                    contentType: 'json',
+                    success: function (result) {
+                        if (result != null) {
+                            for (var en = 0; en < result.length; en++) {
+                                $("#lst_DataViewQuery_" + rowid + "__QueryGroupID").append("<option value='" + result[en].queryGroupID + "'>" + result[en].label + "</option>");
+                            }
+                        }
+                    }
+                });
+            }
+            catch (e) {
+                alert(e);
+            }
+        }
+        */
+    </script>
+}
+
+@Html.Partial("~/Views/Shared/AdminPartialView.cshtml", pform_id)
+
+
+
+<div class="row">
+    <div class="col-lg-12">
+        @if (TempData["message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert" id="lblmsg">
+                @TempData["message"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg").hide();
+                    }, 15000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["alert"] != null)
+        {
+            <div class="alert alert-block alert-danger alert-dismissible fade show" role="alert" id="lblmsg1">
+                @TempData["alert"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg1").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-block alert-warning alert-dismissible fade show" role="alert" id="lblmsg2">
+                @TempData["error"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg2").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+</div>
+
+<form asp-controller="AdminPanel" asp-action="ManageDataViewQuery" method="post" enctype="multipart/form-data" class="form-horizontal">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    @Html.HiddenFor(Model => Model.QueryID)
+    @Html.HiddenFor(Model => Model.ViewID)
+
+    @if (Model.ViewID > 0)
+    {
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-align-justify"></i>Manage Data View Query
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-4 col-md-6 col-sm-6">
+                                @Html.LabelFor(Model => Model.QueryGroupID)
+                                @Html.DropDownListFor(model => Model.QueryGroupID, Model.lst_sli, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.QueryGroupID, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-lg-4 col-md-6 col-sm-6">
+                                @Html.LabelFor(Model => Model.Label)
+                                @Html.EditorFor(model => Model.Label, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.Label, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-lg-4 col-md-6 col-sm-6">
+                                @Html.LabelFor(Model => Model.Glyph)
+                                @Html.EditorFor(model => Model.Glyph, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.Glyph, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-lg-4 col-md-6 col-sm-6">
+                                @Html.LabelFor(Model => Model.QueryOrder)
+                                @Html.EditorFor(model => Model.QueryOrder, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.QueryOrder, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-lg-4 col-md-6 col-sm-6">
+                                @Html.LabelFor(Model => Model.QueryIdentifier)
+                                @Html.EditorFor(model => Model.QueryIdentifier, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.QueryIdentifier, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-lg-12">
+                                @Html.LabelFor(Model => Model.DBWhere)
+                                @Html.TextAreaFor(model => Model.DBWhere, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.DBWhere, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+
+                        <input type="submit" class="btn btn-sm btn-primary" name="btncmd" value="Submit" />
+                        <input type="submit" class="btn btn-sm btn-danger" name="btncmd" value="Reset" />
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-align-justify"></i>View Data View Query
+                    </div>
+                    @{
+                        int pnlgrpcount = -1;
+                        <div class="card-body" style="overflow: scroll;">
+
+                            <table cellpadding="0" cellspacing="0" border="0" id="example" class="table table-striped table-bordered" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>Group</th>
+                                        <th>Label</th>
+                                        <th>Glyph</th>
+                                        <th>Query Order</th>
+                                        <th>Query Identifier</th>
+                                        <th>DataBase Where</th>
+                                        <th>Edit</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbl_create_pnl">
+                                    @if (Model != null && Model.lst_DataViewQuery != null && Model.lst_DataViewQuery.Count > 0)
+                                    {
+
+                                        for (int p = 0; p < Model.lst_DataViewQuery.Count; p++)
+                                        {
+                                            <tr id="tbl_pnl_row_@p">
+                                                @Html.HiddenFor(Model => Model.lst_DataViewQuery[p].QueryID)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewQuery[p].ViewID)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewQuery[p].QueryGroupID)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewQuery[p].Label)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewQuery[p].Glyph)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewQuery[p].QueryOrder)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewQuery[p].QueryIdentifier)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewQuery[p].DBWhere)
+
+
+                                                <td>
+                                                    @{
+                                                        var qureygroup = "";
+                                                        try
+                                                        {
+                                                            qureygroup = (from qg in Model.lst_sli where qg.Value == Model.lst_DataViewQuery[p].QueryGroupID.ToString() select qg.Text).FirstOrDefault();
+                                                        }
+                                                        catch { }
+                                                        @Html.DisplayFor(Model => qureygroup)
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewQuery[p].Label)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewQuery[p].Glyph)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewQuery[p].QueryOrder)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewQuery[p].QueryIdentifier)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewQuery[p].DBWhere)
+                                                </td>
+                                                <td>
+                                                    <a href="~/AdminPanel/ManageDataViewQuery?id=@Model.lst_DataViewQuery[p].ViewID&did=@Model.lst_DataViewQuery[p].QueryID">Edit</a>
+                                                </td>
+                                            </tr>
+
+                                            { pnlgrpcount = p; }
+                                        }
+                                    }
+                                </tbody>
+
+                            </table>
+
+
+                        </div>
+
+
+                        if (pnlgrpcount != null)
+                        {
+                            <input type="hidden" id="panel_count" value="@pnlgrpcount" />
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+    }
+</form>
+

@@ -1,0 +1,498 @@
+﻿@model WebApplication2.Models.ConfigurationViewModel
+
+@{
+    ViewData["Title"] = "Configuration";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+
+   
+
+
+}
+
+@section scripts
+    {
+    <script>
+
+  $(document).ready(function () {
+           
+            var res = $("#DDLtitle1").val();
+            hideshow(res);
+
+            $("#DDLtitle1").change(function ()
+            {
+                var res = $("#DDLtitle1").val();
+                hideshow(res);
+
+
+
+            })
+        });
+
+  function hideshow(res) {
+            if (res == 4) {
+
+                $("#GeneralSettings").hide();
+                $("#SecuritySettings").hide();
+                $("#EmailSettings").hide();
+                $("#UploadSettings").show();
+
+            }
+            else if (res == 3) {
+                $("#GeneralSettings").hide();
+                $("#SecuritySettings").hide();
+                $("#EmailSettings").show();
+                $("#UploadSettings").hide();
+            }
+            else if (res == 2) {
+                $("#GeneralSettings").hide();
+                $("#SecuritySettings").show();
+                $("#EmailSettings").hide();
+                $("#UploadSettings").hide();
+            }
+            else if (res == 1) {
+                $("#GeneralSettings").show();
+                $("#SecuritySettings").hide();
+                $("#EmailSettings").hide();
+                $("#UploadSettings").hide();
+            }
+            else {
+                $("#GeneralSettings").hide();
+                $("#SecuritySettings").hide();
+                $("#EmailSettings").hide();
+                $("#UploadSettings").hide();
+            }
+        }
+
+    </script>
+}
+
+
+<div class="row">
+    <div class="col-lg-12">
+        @if (TempData["message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert" id="lblmsg">
+                @TempData["message"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg").hide();
+                    }, 15000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["alert"] != null)
+        {
+            <div class="alert alert-block alert-danger alert-dismissible fade show" role="alert" id="lblmsg1">
+                @TempData["alert"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg1").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-block alert-warning alert-dismissible fade show" role="alert" id="lblmsg2">
+                @TempData["error"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg2").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+</div>
+@using (Html.BeginForm("getConfiguration", "AdminPanel", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+
+    <div class="card">
+        <div class="card-header" role="tab" id="headingThree">
+           
+                <i class="fa fa-align-justify"></i>
+                Configuration Settings
+         </div>
+        <div id="collapse" class="collapse show in" role="tabpanel" aria-labelledby="headingThree" data-parent="#accordion">
+            <div class="card-body">
+                <section id="diff" class="panel">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            @Html.Label("Configuration")
+                            @Html.DropDownListFor(model => model.ConfigurationId, new SelectList(
+new List<Object>{
+                 new {value = "0",text = "Select"},
+                new {value = "1",text = "General Settings"},
+                 new {value = "2",text = "Security Settings"},
+            new {value = "3",text = "Email Settings"},
+            new {value = "4",text = "Upload Settings"},
+
+
+}, "value", "text"), new { @class = "form-control", @id = "DDLtitle1", @onchange = "this.form.submit();" })
+                            @Html.ValidationMessageFor(model => model.ConfigurationId, "", new { @class = "text-danger" })
+
+
+                        </div>
+                           <div class="col-lg-6">
+
+                            @*<label asp-for="TableName" class="control-label"></label>
+            <input asp-for="TableName" class="form-control" />
+            <span asp-validation-for="TableName" class="text-danger"></span>*@
+                            @Html.LabelFor(model => model.AppId)
+                            @Html.DropDownListFor(model => model.AppId, new SelectList(ViewBag.AppData, "AppID", "AppTitle"),  new { @class = "form-control", Id = "DDLtbl",  @onchange = "this.form.submit();" })
+                        </div>
+
+
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+}
+
+  <div class="row">
+      <div class="col-lg-12">
+          @using (Html.BeginForm("GeneralSettings", "AdminPanel", FormMethod.Post, new { enctype = "multipart/form-data" }))
+          {
+          <div class="card" id="GeneralSettings">
+              @Html.HiddenFor(Model => Model.AppId)
+              @Html.HiddenFor(Model => Model.GenralId)
+              <div class="card-header">
+                  <i class="fa fa-align-justify"></i>General Settings
+              </div>
+              <div class="card-body">
+                  <div class="row">
+                      <div class="col-lg-12">
+                          @Html.LabelFor(model => model.SiteTitle)
+                          <span style="color:red">*<span>
+                          @Html.EditorFor(model => model.SiteTitle, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="SiteTitle" class="text-danger"></span>
+
+                      </div>
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.MetaTitle)
+                          <span style="color:red">*<span>
+                          @Html.EditorFor(model => model.MetaTitle, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="MetaTitle" class="text-danger"></span>
+
+                      </div>
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.MetaDescription)
+                          @Html.EditorFor(model => model.MetaDescription, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="MetaDescription" class="text-danger"></span>
+
+                      </div>
+
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.MetaTags)
+                          @Html.EditorFor(model => model.MetaTags, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="MetaTags" class="text-danger"></span>
+
+                      </div>
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.MetaAuthor)
+                          @Html.EditorFor(model => model.MetaAuthor, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="MetaAuthor" class="text-danger"></span>
+                      </div>
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.HomepageHTML)
+                          @Html.EditorFor(model => model.HomepageHTML, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="HomepageHTML" class="text-danger"></span>
+                      </div>
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.FooterHTML)
+                          @Html.EditorFor(model => model.FooterHTML, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="FooterHTML" class="text-danger"></span>
+                      </div>
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.AnalyticsCode)
+                          @Html.EditorFor(model => model.AnalyticsCode, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="AnalyticsCode" class="text-danger"></span>
+                      </div>
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.LogoImage)
+                          @Html.EditorFor(model => model.LogoImage, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="LogoImage" class="text-danger"></span>
+                      </div>
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.FavIcon)
+                          @Html.EditorFor(model => model.FavIcon, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="FavIcon" class="text-danger"></span>
+                      </div>
+                  </div>
+                  <br />
+                  <div class="card-footer">
+                      <button type="submit" class="btn btn-sm btn-primary" id="btncreate">
+                          <i class="fa fa-dot-circle-o"></i> Submit
+                      </button>
+                  </div>
+              </div>
+          </div>
+
+          }
+          @using (Html.BeginForm("SecuritySettings", "AdminPanel", FormMethod.Post, new { enctype = "multipart/form-data" }))
+          {
+          <div class="card" id="SecuritySettings">
+              @Html.HiddenFor(Model => Model.AppId)
+              @Html.HiddenFor(Model => Model.SecurityId)
+              <div class="card-header">
+                  <i class="fa fa-align-justify"></i>Security Settings
+              </div>
+
+              <div class="card-body">
+
+
+
+                  <div class="row">
+
+                      <div class="col-lg-6">
+
+
+
+                          @Html.LabelFor(model => model.DefaultRole)
+                          <span style="color:red">*<span>
+                          @Html.EditorFor(model => model.DefaultRole, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="DefaultRole" class="text-danger"></span>
+
+                      </div>
+
+
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.RecaptchaSiteKey)
+                          @Html.EditorFor(model => model.RecaptchaSiteKey, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="RecaptchaSiteKey" class="text-danger"></span>
+
+                      </div>
+                      <div class="col-lg-6">
+
+                          @*<label asp-for="NamePlural" class="control-label"></label>
+            <input asp-for="NamePlural" class="form-control" />*@
+                          @Html.LabelFor(model => model.RecaptchaSecretKey)
+                          @Html.EditorFor(model => model.RecaptchaSecretKey, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="RecaptchaSecretKey" class="text-danger"></span>
+
+                      </div>
+
+
+                      <div class="col-lg-6">
+
+                          @*<label asp-for="NamePlural" class="control-label"></label>
+            <input asp-for="NamePlural" class="form-control" />*@
+                          @Html.LabelFor(model => model.GoogleMapsAPI)
+                          @Html.EditorFor(model => model.GoogleMapsAPI, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="GoogleMapsAPI" class="text-danger"></span>
+
+                      </div>
+
+
+                      <div class="col-lg-6">
+                          @Html.CheckBoxFor(model => model.PublicRegistrationEnable, new { htmlAttributes = new { @class = "form-control" } })
+                          @Html.LabelFor(model => model.PublicRegistrationEnable)
+                          <span asp-validation-for="PublicRegistrationEnable" class="text-danger"></span>
+
+                      </div>
+                      <div class="col-lg-6">
+
+                          @*<label asp-for="NamePlural" class="control-label"></label>
+            <input asp-for="NamePlural" class="form-control" />*@
+
+                          @Html.CheckBoxFor(model => model.EmailConfirmation, new { htmlAttributes = new { @class = "form-control" } })
+
+                          @Html.LabelFor(model => model.EmailConfirmation)
+                          <span asp-validation-for="EmailConfirmation" class="text-danger"></span>
+
+                      </div>
+                      <div class="col-lg-6">
+                          @Html.CheckBoxFor(model => model.RecaptchaEnabled, new { htmlAttributes = new { @class = "form-control" } })
+                          @Html.LabelFor(model => model.RecaptchaEnabled)
+
+                          <span asp-validation-for="RecaptchaEnabled" class="text-danger"></span>
+                      </div>
+
+
+
+                  </div>
+                  <br />
+                  <div class="card-footer">
+                      <button type="submit" class="btn btn-sm btn-primary" id="btncreate">
+                          <i class="fa fa-dot-circle-o"></i> Submit
+                      </button>
+                  </div>
+              </div>
+
+          </div>
+
+          }
+
+          @using (Html.BeginForm("EmailSettings", "AdminPanel", FormMethod.Post, new { enctype = "multipart/form-data" }))
+          {
+          <div class="card" id="EmailSettings">
+              @Html.HiddenFor(Model => Model.AppId)
+              @Html.HiddenFor(Model => Model.EmailId)
+              <div class="card-header">
+                  <i class="fa fa-align-justify"></i>Email Settings
+              </div>
+              <div class="card-body">
+                  <div class="row">
+                      <div class="col-lg-12">
+                          @Html.LabelFor(model => model.MailSendingComponent)
+                          @Html.EditorFor(model => model.MailSendingComponent, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="MailSendingComponent" class="text-danger"></span>
+                      </div>
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.EmailAddress)
+                          <span style="color:red">*<span>
+                          @Html.EditorFor(model => model.EmailAddress, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="EmailAddress" class="text-danger"></span>
+                      </div>
+                      <div class="col-lg-6">
+
+                          @*<label asp-for="NamePlural" class="control-label"></label>
+                    <input asp-for="NamePlural" class="form-control" />*@
+                          @Html.LabelFor(model => model.EmailName)
+                          @Html.EditorFor(model => model.EmailName, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="EmailName" class="text-danger"></span>
+                      </div>
+
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.SMTPServer)
+                          @Html.EditorFor(model => model.SMTPServer, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="SMTPServer" class="text-danger"></span>
+
+                      </div>
+                      <div class="col-lg-6">
+
+                          @*<label asp-for="NamePlural" class="control-label"></label>
+                    <input asp-for="NamePlural" class="form-control" />*@
+                          @Html.LabelFor(model => model.SMTPUsername)
+                          @Html.EditorFor(model => model.SMTPUsername, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="SMTPUsername" class="text-danger"></span>
+
+                      </div>
+
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.SMTPPassword)
+                          @Html.EditorFor(model => model.SMTPPassword, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="SMTPPassword" class="text-danger"></span>
+                      </div>
+                      <div class="col-lg-6">
+
+                          @*<label asp-for="NamePlural" class="control-label"></label>
+                    <input asp-for="NamePlural" class="form-control" />*@
+                          @Html.LabelFor(model => model.SMTPPort)
+                          @Html.EditorFor(model => model.SMTPPort, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="SMTPPort" class="text-danger"></span>
+
+                      </div>
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.SMTPEncryption)
+                          @Html.EditorFor(model => model.SMTPEncryption, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="SMTPEncryption" class="text-danger"></span>
+
+                      </div>
+                      
+
+                  </div>
+                  <br />
+                  <div class="card-footer">
+                      <button type="submit" class="btn btn-sm btn-primary" id="btncreate">
+                          <i class="fa fa-dot-circle-o"></i> Submit
+                      </button>
+                  </div>
+              </div>
+          </div>
+
+          }
+
+          @using (Html.BeginForm("UploadSettings", "AdminPanel", FormMethod.Post, new { enctype = "multipart/form-data" }))
+          {
+          <div class="card" id="UploadSettings">
+              @Html.HiddenFor(Model => Model.AppId)
+              @Html.HiddenFor(Model => Model.UploadId)
+              <div class="card-header">
+                  <i class="fa fa-align-justify"></i>Upload Settings
+              </div>
+              <div class="card-body">
+
+                  <div class="row">
+                      <div class="col-lg-12">
+                          @Html.LabelFor(model => model.UploadComponent)
+                          @Html.EditorFor(model => model.UploadComponent, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="UploadComponent" class="text-danger"></span>
+
+                      </div>
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.UploadDirectoryPath)
+                          <span style="color:red">*<span>
+                          @Html.EditorFor(model => model.UploadDirectoryPath, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="UploadDirectoryPath" class="text-danger"></span>
+
+                      </div>
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.MaxImageSize)
+                          @Html.EditorFor(model => model.MaxImageSize, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="MaxImageSize" class="text-danger"></span>
+
+                      </div>
+
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.MaxFileSize)
+                          @Html.EditorFor(model => model.MaxFileSize, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="MaxFileSize" class="text-danger"></span>
+
+                      </div>
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.ImagesExtension)
+                          @Html.EditorFor(model => model.ImagesExtension, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="ImagesExtension" class="text-danger"></span>
+                      </div>
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.FilesExtension)
+                          @Html.EditorFor(model => model.FilesExtension, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="FilesExtension" class="text-danger"></span>
+                      </div>
+                      <div class="col-lg-6">
+                          @Html.LabelFor(model => model.FileExtensionBlacklist)
+                          @Html.EditorFor(model => model.FileExtensionBlacklist, new { htmlAttributes = new { @class = "form-control" } })
+                          <span asp-validation-for="FileExtensionBlacklist" class="text-danger"></span>
+                      </div>
+                  </div>
+                  <br />
+                  <div class="card-footer">
+                      <button type="submit" class="btn btn-sm btn-primary" id="btncreate">
+                          <i class="fa fa-dot-circle-o"></i> Submit
+                      </button>
+                  </div>
+              </div>
+          </div>
+          }
+          </div>
+  </div>
+
+
+
+
+
+
+
+

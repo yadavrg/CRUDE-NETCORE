@@ -1,0 +1,664 @@
+﻿@model WebApplication2.Models.AppViewModel
+@{
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+
+    int pform_id = 0;
+    int pform_Appid = 0;
+    if (Model.FormId != null)
+    {
+        pform_id = (int)Model.FormId;
+    }
+
+
+    if (Model.AppID != null)
+    {
+        pform_Appid = (int)Model.AppID;
+    }
+
+}
+@section scripts
+    {
+    <script>
+
+        $(document).ready(function () {
+
+            var formid = @pform_id;
+            var did=@pform_Appid;
+
+
+            $.ajax({
+                url: '/Home/CommentLoad',
+                type: 'POST',
+                data: { FormId: formid, DataId: did},
+                success: function (data) {
+
+                    if(data != null)
+                    {
+                        if (data.length > 0)
+                        {
+                            var i;
+                            for (i = 0; i <= data.length - 1; i++)
+                            {
+                                if (i == 0) {
+                                    $('#divcomment').append("<ol class='comments-list' style='list-style:none;'><li class='comment '  id='cmntreplys" + data[i].id + "'><div class='comment-body clearfix'><div class='row'><div class='avatar fl'><img src='/images/avatars/1.jpg' alt=''></div><div class='content col-lg-11'><div class='author clearfix'><div class='meta fl'><a href='#' class='name'>" + data[i].username + "</a></div><div class='reply fr'></div></div><div class='text'><p>" + data[i].comments + "</p></div>  <div id='divbtndltcmnt" + data[i].id + "'></div>   <span class='tools pull-left' id='spanreply" + data[i].id + "'>  &nbsp; &nbsp; <a onclick='openanscmnt(" + data[i].id + ")' id='btnrpeply" + data[i].id + "' class='ln-tr ' style='cursor:pointer;'>Reply</a>&nbsp;&nbsp; </span> </div> </div></div><div class='input' style='min-height:65px; display:none;' id='divtxtrply" + data[i].id + "' ><textarea cols='20' id='txtcommentreply" + data[i].id + "' name='CoursesCode' placeholder='Answers' rows='2' onclick='Showbtnrply(" + data[i].id + ")' class='form-control' ></textarea><span class='field-validation-valid text-danger' data-valmsg-for='CoursesCode' data-valmsg-replace='true'></span></div><div class='input' style='margin-top:3px; display:none;' id='divbtnrply" + data[i].id + "'> <div style='display: none;' id='divbtn" + data[i].id + "' class='row'><input type='submit' id='comment-submit' style='bottom:-9px;'  class='btn btn-sm  btn-primary' value='Reply' onclick='CommentReply(" + data[i].userID + "," + formid + ", " + data[i].id + ", " + data[i].dataID + ")'><a id='comment-submit' class='btncancel' onclick='clkcancelrply(" + data[i].id + ")'>Cancel</a>   </div>   </div>  <div id='divlitrply" + data[i].id + "' style='display:none;'></div>  </li></ol> ");
+
+                                    $("#spanreply" + data[i].id).append("<a onclick='opencmntajax(" + data[i].id + ")' id='sbtnhishow" + data[i].id + "' class='ln-tr ' style='cursor:pointer;'>Show more</a>");
+                                }
+                                else if (data[i].parentID == 0)
+                                {
+                                    $('#divcomment').prepend("<ol class='comments-list' style='list-style:none;'><li class='comment '  id='cmntreplys" + data[i].id + "'><div class='comment-body clearfix'><div class='row'><div class='avatar fl'><img src='/images/avatars/1.jpg' alt=''></div><div class='content col-lg-11'><div class='author clearfix'><div class='meta fl'><a href='#' class='name'>" + data[i].username + "</a></div><div class='reply fr'></div></div><div class='text'><p>" + data[i].comments + "</p></div>  <div id='divbtndltcmnt" + data[i].id + "'></div>   <span class='tools pull-left' id='spanreply" + data[i].id + "'>  &nbsp; &nbsp; <a onclick='openanscmnt(" + data[i].id + ")' id='btnrpeply" + data[i].id + "' class='ln-tr ' style='cursor:pointer;'>Reply</a>&nbsp;&nbsp; </span> </div> </div></div><div class='input' style='min-height:65px; display:none;' id='divtxtrply" + data[i].id + "' ><textarea cols='20' id='txtcommentreply" + data[i].id + "' name='CoursesCode' placeholder='Answers' rows='2' onclick='Showbtnrply(" + data[i].id + ")' class='form-control' ></textarea><span class='field-validation-valid text-danger' data-valmsg-for='CoursesCode' data-valmsg-replace='true'></span></div><div class='input' style='margin-top:3px; display:none;' id='divbtnrply" + data[i].id + "'><div style='display: none;' id='divbtn" + data[i].id + "' class='row'><input type='submit' id='comment-submit' style='bottom:-9px;'  class='btn btn-sm  btn-primary' value='Reply' onclick='CommentReply(" + data[i].userID + "," + formid + ", " + data[i].id + ", " + data[i].dataID + ")'><a id='comment-submit' class='btncancel' onclick='clkcancelrply(" + data[i].id + ")'>Cancel</a></div></div>  <div id='divlitrply" + data[i].id + "' style='display:none;'></div>  </li></ol>");
+
+                                    $("#spanreply" + data[i].id).append("<a onclick='opencmntajax(" + data[i].id + ")' id='sbtnhishow" + data[i].id + "' class='ln-tr ' style='cursor:pointer;'>Show more</a>");
+
+                                }
+                                else
+                                {
+                                    var commentid = data[i].parentID;
+
+
+                                    $("#divlitrply" + commentid).prepend("<br/><ul class='children' style='list-style: none;'><li class='comment nav-item'><div class='comment-body clearfix'><div class='row'><div class='avatar fl'><img src='/images/avatars/1.jpg' alt=''></div><div class='content col-lg-11'><div class='author clearfix'><div class='meta fl'><a href='#' class='name'>" + data[i].username + "</a></div></div><div class='text'><p>" + data[i].comments + " </p></div><div id='divbtndltcmnt" + data[i].id + "'></div> <span class='tools pull-left' id='spanreply" + data[i].id + "'>  &nbsp; &nbsp; <a onclick='openanscmnt(" + data[i].id + ")' id='btnrpeply" + data[i].id + "' class='ln-tr ' style='cursor:pointer;'>Reply</a>&nbsp;&nbsp; </span> </div></div> </div><div class='input' style='min-height:65px; display:none;' id='divtxtrply" + data[i].id + "' ><textarea cols='20' id='txtcommentreply" + data[i].id + "' name='CoursesCode' placeholder='Answers' rows='2' onclick='Showbtnrply(" + data[i].id + ")' class='form-control' ></textarea><span class='field-validation-valid text-danger' data-valmsg-for='CoursesCode' data-valmsg-replace='true'></span></div><div class='input' style='margin-top:3px; display:none;' id='divbtnrply" + data[i].id + "'> <div style='display: none;' id='divbtn" + data[i].id + "' class='row'><input type='submit' id='comment-submit' style='bottom:-9px;'  class='btn btn-sm  btn-primary' value='Reply' onclick='CommentReply(" + data[i].userID + "," + formid + ", " + data[i].id + ", " + data[i].dataID + ")'><a id='comment-submit' class='btncancel' onclick='clkcancelrply(" + data[i].id + ")'>Cancel</a></div></div><div id='divlitrply" + data[i].id + "' style='display:none;'></div></li></ul>");
+
+                                    $("#spanreply" + data[i].id).append("<a onclick='opencmntajax(" + data[i].id + ")' id='sbtnhishow" + data[i].id + "' class='ln-tr ' style='cursor:pointer;'>Show more</a>");
+                                }
+
+                            }
+                        }
+                    }
+
+                }
+            });
+
+
+
+        });
+
+    </script>
+
+
+    <script type="text/javascript">
+        function Showbtn() {
+
+            document.getElementById('divcncl').style.display = "block";
+           // document.getElementById('divsbmt').style.display = "block";
+        }
+        function clkcancel() {
+            document.getElementById('divcncl').style.display = "none";
+           // document.getElementById('divsbmt').style.display = "none";
+            document.getElementById('txtcomment').value = "";
+
+        }
+        function Showbtnrply(id) {
+            document.getElementById('divbtn' + id).style.display = "block";
+        }
+        function clkcancelrply(id) {
+            document.getElementById('divbtn' + id).style.display = "none";
+            document.getElementById('txtcommentreply' + id).style.display = "none";
+            document.getElementById('txtcommentreply' + id).value = "";
+            document.getElementById('divtxtrply' + id).style.display = "none";
+
+        }
+        function opencmnt(id) {
+
+            var divplyid = 'divlitrply' + id;
+            var btntxt = 'sbtnhishow' + id;
+            var z = document.getElementById(divplyid);
+            var txt = document.getElementById(btntxt);
+
+            if (z.style.display == "none") {
+
+                z.style.display = "block";
+                txt.text = "Hide Answers";
+            }
+            else {
+
+                z.style.display = "none";
+                txt.text = "View Answers";
+            }
+
+        }
+        function opencmntajax(id)
+        {
+           
+            var divplyid = 'divlitrply' + id;
+            var btntxt = 'sbtnhishow' + id;
+
+            var z = document.getElementById(divplyid);
+            var txt = document.getElementById(btntxt);
+
+         if (z.style.display == "none") {
+
+                z.style.display = "block";
+                txt.text = "Show less";
+            }
+            else {
+                z.style.display = "none";
+                txt.text = "Show more";
+            }
+
+        }
+        function openanscmnt(id) {
+            var divbtnid = 'divbtnrply' + id;
+            var divtxtid = 'divtxtrply' + id;
+
+            var y = document.getElementById(divbtnid);
+            var x = document.getElementById(divtxtid);
+
+            if (x.style.display == "none")
+            {
+                x.style.display = "block";
+                y.style.display = "block";
+                document.getElementById('txtcommentreply' + id).style.display = "block";
+            }
+            else
+            {
+                x.style.display = "none";
+                y.style.display = "none";
+                document.getElementById('txtcommentreply' + id).style.display = "none";
+                document.getElementById('txtcommentreply' + id).value = "";
+            }
+
+        }
+        function opencmntajaxbyreply(id) {
+
+            var divplyid = 'divlitrply' + id;
+            var btntxt = 'sbtnhishow' + id;
+            var z = document.getElementById(divplyid);
+            var txt = document.getElementById(btntxt);
+
+            if(z.style.display == "none")
+            {
+                z.style.display = "block";
+                txt.text = "Show less";
+            }
+           
+
+        }
+    </script>
+
+    <script>
+        function SaveComment(userid, contentid, did) {
+            var usrid = 1;
+            if (usrid > 0) {
+
+
+                var UserId = userid;
+                var Commentmsg = $("#txtcomment").val();
+                var contentId = contentid;
+
+                if (Commentmsg != null && Commentmsg != "") {
+
+                    $.ajax({
+                        url: '/Home/CommentSave',
+                        type: 'POST',
+                        data: { Dataid: contentId, Did: did, UserID: UserId, CommentMassage: Commentmsg },
+                        success: function (comments) {
+                            var cmnts = comments
+
+                            if (cmnts != null) {
+                                var usrid = 1;
+
+
+
+                                $("#divcomment").prepend("<ol class='comments-list' style='list-style:none;'><li class='comment '  id='cmntreplys" + cmnts.id + "'><div class='comment-body clearfix'><div class='row'><div class='avatar fl'><img src='/images/avatars/1.jpg' alt=''></div><div class='content col-lg-11'><div class='author clearfix'><div class='meta fl'><a href='#' class='name'>" + cmnts.username + "</a></div><div class='reply fr'></div></div><div class='text'><p>" + cmnts.comments + "</p></div>  <div id='divbtndltcmnt" + cmnts.id + "'></div>   <span class='tools pull-left' id='spanreply" + cmnts.id + "'>  &nbsp; &nbsp; <a onclick='openanscmnt(" + cmnts.id + ")' id='btnrpeply" + cmnts.id + "' class='ln-tr ' style='cursor:pointer;'>Reply</a>&nbsp;&nbsp; </span> </div> </div><div class='input' style='min-height:65px; display:none;' id='divtxtrply" + cmnts.id + "' ><textarea cols='20' id='txtcommentreply" + cmnts.id + "' name='CoursesCode' placeholder='Answers' rows='2' onclick='Showbtnrply(" + cmnts.id + ")' class='form-control' ></textarea><span class='field-validation-valid text-danger' data-valmsg-for='CoursesCode' data-valmsg-replace='true'></span></div></div><div class='input' style='margin-top:3px; display:none;' id='divbtnrply" + cmnts.id + "'><div style='display: none;' id='divbtn" + cmnts.id + "' class='row'><input type = 'submit' id ='comment-submit' style ='bottom:-9px;'  class='btn btn-sm  btn-primary' value ='Reply' onclick = 'CommentReply(" + usrid + "," + cmnts.formID + ", " + cmnts.id + ", " + cmnts.dataID + ")'><a id = 'comment-submit' class= 'btncancel' onclick = 'clkcancelrply(" + cmnts.id + ")'>Cancel</a></div ></div > <div id='divlitrply" + cmnts.id + "' style='display:none;'></div></li ></ol > ");
+
+                                //if (usrid==cmnts.UserId) {
+                                //    $("#spanreply" + cmnts.id + "").prepend("  &nbsp; &nbsp; <a onclick='DeleteComment(" + cmnts.id + ", " + cmnts.Contenid + ")' id='btndelete" + cmnts.id+"' class='ln-tr ' style='cursor:pointer;'>Delete</a> ");
+                                //}
+
+
+                                $("#spanreply" + cmnts.id + "").append("<a onclick='opencmntajax(" + cmnts.id + ")' id='sbtnhishow" + cmnts.id + "' class='ln-tr ' style='cursor:pointer;'>Show more</a>");
+
+
+
+
+                            }
+                        }
+                    });
+                    document.getElementById("txtcomment").value = "";
+                }
+                else if (Commentmsg == null && Commentmsg == "") {
+                    alert("Please Write on Comment Box then click on Comment");
+                }
+            }
+            else {
+
+            }
+
+        }
+        function CommentReply(userid, contentid, commentid, did) {
+            var usrid = 1;
+            if (usrid > 0) {
+
+
+                var commentid = commentid;
+                var UserId = userid;
+                var Commentmsg = $("#txtcommentreply" + commentid + "").val();
+                var contentId = contentid;
+                if (Commentmsg != null && Commentmsg != "") {
+
+
+                    $.ajax({
+                        url: '/Home/CommentSave',
+                        type: 'POST',
+                        data: { Dataid: contentId, Did: did, UserID: UserId, CommentMassage: Commentmsg, ReplyTo: commentid },
+                        success: function (comments) {
+                            var cmnts = comments;
+                            if (cmnts != null) {
+                                //if (cmnts.Replycount==1) {
+                                //    $("#spanreply"+cmnts.ReplyTo+"").append("<a onclick='opencmntajax("+commentid+")' id='sbtnhishow"+commentid+"' class='ln-tr ' style='cursor:pointer;'>View Answers</a>");
+
+                                //}
+                                $("#divlitrply" + commentid).prepend("<br/> <ul class='children' style='list-style: none;'><li class='comment nav-item'><div class='comment-body clearfix'><div class='row'><div class='avatar fl'><img src='/images/avatars/1.jpg' alt=''></div><div class='content col-lg-11'><div class='author clearfix'><div class='meta fl'><a href='#' class='name'>" + cmnts.username + "</a></div></div><div class='text'><p>" + cmnts.comments + " </p></div><div id='divbtndltcmnt" + cmnts.id + "'></div> </div>  </div> <div id='divbtndltcmnt" + cmnts.id + "'></div>   <span class='tools pull-left' id='spanreply" + cmnts.id + "'> &nbsp; &nbsp; <a onclick='openanscmnt(" + cmnts.id + ")' id='btnrpeply" + cmnts.id + "' class='ln-tr' style='cursor:pointer;'>Reply</a>&nbsp;&nbsp; </span> </div></div><div class='input' style='min-height:65px; display:none;' id='divtxtrply" + cmnts.id + "' ><textarea cols='20' id='txtcommentreply" + cmnts.id + "' name='CoursesCode' placeholder='Answers' rows='2' onclick='Showbtnrply(" + cmnts.id + ")' class='form-control'></textarea><span class='field-validation-valid text-danger' data-valmsg-for='CoursesCode' data-valmsg-replace='true'></span></div></div><div class='input' style='margin-top:3px; display:none;' id='divbtnrply" + cmnts.id + "'><div style='display: none;' id='divbtn" + cmnts.id + "' class='row'><input type='submit' id='comment-submit' style='bottom:-9px;' class='btn btn-sm  btn-primary' value='Reply' onclick='CommentReply(" + UserId + "," + cmnts.formID + ", " + cmnts.id + ", " + cmnts.dataID + ")'><a id='comment-submit' class='btncancel' onclick='clkcancelrply(" + cmnts.id + ")'>Cancel</a></div></div><div id='divlitrply" + cmnts.id + "' style='display:none;'></div> </li></ul>");
+
+
+                                $("#spanreply" + cmnts.id).append("<a onclick='opencmntajax(" + cmnts.id + ")' id='sbtnhishow" + cmnts.id + "' class='ln-tr ' style='cursor:pointer;'>Show more</a>");
+
+
+                                var usrid = 1;
+
+                                //if (usrid==cmnts.UserId)
+                                //{
+                                //    $("#divbtndltcmnt" + cmnts.id + "").append(" <span class='tools pull-left'>  &nbsp; &nbsp; <a onclick='DeleteComment(" + cmnts.id + ", " + cmnts.Contenid + ")' id='btndelete" + cmnts.id+"' class='ln-tr ' style='cursor:pointer;'>Delete</a></span>  ");
+
+                                //}
+
+
+
+
+                            }
+
+                        }
+                    });
+                    document.getElementById("txtcommentreply" + commentid + "").value = "";
+
+                    opencmntajaxbyreply(commentid);
+
+
+                }
+                else if (Commentmsg == null && Commentmsg == "") {
+                    alert("Please Write on Comment Box then click on Reply");
+                }
+            }
+           
+        }
+
+    </script>
+}
+
+
+<style>
+    .comments-list li .author .name {
+        color: #000;
+    }
+
+  .comments-list li .text {
+        color: #000;
+    }
+
+    .comments-list {
+        background: #fff;
+        padding: 5px 20px 5px;
+        margin: 5px 0;
+        border-radius: 4px;
+    }
+
+    .comment-form .input .submit-input, .contact-form .input .submit-input {
+        bottom: 0px;
+    }
+
+    .btncancel {
+        text-decoration: none;
+        padding: 0 10px;
+       cursor: pointer;
+    }
+  .btncancelcmnt {
+        text-decoration: none;
+        padding: 0 0px;
+        float: right;
+        cursor: pointer;
+    }
+  a {
+        color: #42abca !important;
+    }
+</style>
+
+@Html.Partial("~/Views/Shared/UserPartialView.cshtml", pform_id)
+
+<div class="row">
+    <div class="col-lg-12">
+        @if (TempData["message"] != null)
+        {
+            <div class="alert alert-success" role="alert" id="lblmsg">
+                @TempData["message"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                (function () {
+                    setTimeout(function () {
+                        $("#lblmsg").hide();
+                    }, 15000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["alert"] != null)
+        {
+            <div class="alert alert-block alert-danger" role="alert" id="lblmsg1">
+                @TempData["alert"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                (function () {
+                    setTimeout(function () {
+                        $("#lblmsg1").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-block alert-warning" role="alert" id="lblmsg2">
+                @TempData["error"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                (function ()
+                {
+                    setTimeout(function () {
+                        $("#lblmsg2").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+</div>
+
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+@Html.HiddenFor(Model => Model.FormId)
+
+@if (Model.lst_FormCantrol != null && Model.lst_FormCantrol.Count > 0)
+{
+    for (int f = 0; f < Model.lst_FormCantrol.Count; f++)
+    {
+
+        @Html.HiddenFor(Model => Model.lst_FormCantrol[f].ID)
+        @Html.HiddenFor(Model => Model.lst_FormCantrol[f].dbtable)
+        @Html.HiddenFor(Model => Model.lst_FormCantrol[f].data_row_id)
+        @if (Model.lst_FormCantrol[f].lst_FormPanel != null && Model.lst_FormCantrol[f].lst_FormPanel.Count > 0)
+        {
+            <div class="row">
+                @for (int p = 0; p < Model.lst_FormCantrol[f].lst_FormPanel.Count; p++)
+                {
+                    if (Model.lst_FormCantrol[f].lst_FormPanel != null && Model.lst_FormCantrol[f].lst_FormPanel.Count > 0 && Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField != null && Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField.Count > 0)
+                    {
+                        <div class="@Model.lst_FormCantrol[f].lst_FormPanel[p].PanelClass">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="fa fa-edit"></i><strong>@Model.lst_FormCantrol[f].lst_FormPanel[p].Label</strong>
+                                </div>
+                                <div class="card-body collapse show" id="collapseExample_@p">
+
+
+                                    <h4></h4>
+                                    @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].ID)
+                                    @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].FormID)
+
+                                    @if (Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField != null && Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField.Count > 0)
+                                    {
+                                        <div class="row">
+                                            @for (int ff = 0; ff < Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField.Count; ff++)
+                                            {
+                                                try
+                                                {
+                                                    if (Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff] != null && Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].lst_Flags != null && Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].lst_Flags.Count > 0 && Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].lst_Flags.Contains(4))
+                                                    {
+                                                        string FieldType = "";
+                                                        string Req = Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].cssclassreq;
+                                                        if (Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff] != null && Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].obj_FormFieldType != null && Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].obj_FormFieldType.xmlname != null)
+                                                        {
+                                                            FieldType = Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].obj_FormFieldType.xmlname;
+                                                        }
+
+                                                        @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].obj_FormFieldType.xmlname)
+
+                                                        @Html.HiddenFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label)
+
+
+                                                        if (Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff] != null && Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].lst_Flags != null && Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].lst_Flags.Count > 0 && Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].lst_Flags.Contains(2))
+                                                        {
+                                                            <div class="form-group @Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].widthClass">
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].ID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].FormID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].dbcolumn)
+
+                                                                @Html.Label(Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label + ":")
+                                                                @Html.DisplayFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].defaultvalue, new { htmlAttributes = new { @class = "form-control" } })
+                                                                @Html.ValidationMessageFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label, "", new { @class = "text-danger " + @Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].cssclassreq })
+                                                            </div>
+                                                        }
+                                                        else if (FieldType == "textmultiline")
+                                                        {
+                                                            <div class="form-group @Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].widthClass">
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].ID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].FormID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].dbcolumn)
+
+                                                                @Html.Label(Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label)<span> :</span>
+                                                                @Html.DisplayFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].defaultvalue, new { @class = "form-control " + @Req })
+                                                                @Html.ValidationMessageFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label, "", new { @class = "text-danger " + @Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].cssclassreq })
+                                                            </div>
+                                                        }
+                                                        else if (FieldType == "boolean")
+                                                        {
+                                                            <div class="form-group @Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].widthClass">
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].ID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].FormID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].dbcolumn)
+
+                                                                @Html.Label(Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label)<span> :</span>
+                                                                @Html.DisplayFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].boolvalue, new { htmlAttributes = new { @type = "checkbox" } })
+                                                                @Html.ValidationMessageFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                            </div>
+                                                        }
+                                                        else if (FieldType == "datetime")
+                                                        {
+                                                            <div class="form-group @Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].widthClass">
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].ID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].FormID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].dbcolumn)
+
+                                                                @Html.Label(Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label)<span> :</span>
+                                                                @Html.DisplayFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].defaultvalue, new { htmlAttributes = new { @type = "date", @class = "form-control " + @Req } })
+                                                                @Html.ValidationMessageFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                            </div>
+                                                        }
+                                                        else if (FieldType == "html")
+                                                        {
+                                                            <div class="form-group @Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].widthClass">
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].ID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].FormID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].dbcolumn)
+
+                                                                @Html.Label(Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label)<span> :</span>
+                                                                @*@Html.DisplayFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].defaultvalue, new { htmlAttributes = new { @class = "jqte-test form-control " + @Req } })*@
+                                                                @Html.Raw(Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].defaultvalue)
+                                                                @Html.ValidationMessageFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                            </div>
+                                                        }
+                                                        else if (FieldType == "time")
+                                                        {
+                                                            <div class="form-group @Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].widthClass">
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].ID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].FormID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].dbcolumn)
+
+                                                                @Html.Label(Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label)<span> :</span>
+                                                                @Html.DisplayFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].defaultvalue, new { htmlAttributes = new { @type = "time", @class = "form-control " + @Req } })
+                                                                @Html.ValidationMessageFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                            </div>
+                                                        }
+                                                        else if (FieldType == "image" || FieldType == "document")
+                                                        {
+                                                            <div class="form-group @Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].widthClass ">
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].ID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].FormID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].dbcolumn)
+
+                                                                @Html.Label(Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label)<span> :</span>
+                                                                @Html.DisplayFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].File, new { htmlAttributes = new { @type = "file", @class = "" + @Req } })
+                                                                @Html.ValidationMessageFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                            </div>
+                                                        }
+                                                        else if (FieldType == "integer" || FieldType == "decimal" || FieldType == "bigint" || FieldType == "smallint" || FieldType == "money")
+                                                        {
+                                                            <div class="form-group @Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].widthClass">
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].ID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].FormID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].dbcolumn)
+
+                                                                @Html.Label(Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label)<span> :</span>
+                                                                @Html.DisplayFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].defaultvalue, new { htmlAttributes = new { @type = "number", @class = "form-control " + @Req } })
+                                                                @Html.ValidationMessageFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                            </div>
+                                                        }
+                                                        else if (FieldType == "email")
+                                                        {
+                                                            <div class="form-group @Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].widthClass">
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].ID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].FormID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].dbcolumn)
+
+                                                                @Html.Label(Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label)<span> :</span>
+                                                                @Html.DisplayFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].defaultvalue, new { htmlAttributes = new { @type = "email", @class = "form-control email " + @Req } })
+                                                                @Html.ValidationMessageFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                            </div>
+                                                        }
+                                                        else if (FieldType == "date")
+                                                        {
+                                                            <div class="form-group @Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].widthClass">
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].ID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].FormID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].dbcolumn)
+
+                                                                @Html.Label(Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label)<span> :</span>
+                                                                @Html.DisplayFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].defaultvalue, new { htmlAttributes = new { @type = "date", @class = "form-control " + @Req } })
+                                                                @Html.ValidationMessageFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                            </div>
+                                                        }
+                                                        else if (FieldType == "lov")
+                                                        {
+                                                            <div class="form-group @Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].widthClass">
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].ID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].FormID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].dbcolumn)
+
+                                                                @Html.Label(Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label)
+                                                                @Html.DropDownListFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].defaultvalue, Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].sli_lst, new { @class = "form-control " + @Req, @disabled = "false" })
+                                                                @Html.ValidationMessageFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                            </div>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="form-group @Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].widthClass">
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].ID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].FormID)
+                                                                @Html.HiddenFor(Model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].dbcolumn)
+                                                                @Html.Label(Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label)<span> :</span>
+                                                                @Html.DisplayFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].defaultvalue, new { htmlAttributes = new { @class = "form-control " + @Req } })
+                                                                @Html.ValidationMessageFor(model => Model.lst_FormCantrol[f].lst_FormPanel[p].lst_FormField[ff].Label, "", new { @class = "text-danger" })
+                                                            </div>
+                                                        }
+                                                    }
+                                                }
+                                                catch (Exception ex)
+                                                { }
+                                            }
+                                        </div>
+                                    }
+                                </div>
+
+
+                            </div>
+                        </div>
+                        <br />
+                    }
+                }
+            </div>
+
+        }
+
+    }
+}
+
+@{
+    Int32 userid = 1;
+    Int32 contentid = Convert.ToInt32(Model.FormId);
+    Int32 did = Convert.ToInt32(Model.AppID);
+    string dbtablecomments = "";
+    Int32 Commentid = 0;
+    if (Model.lst_FormCantrol != null && Model.lst_FormCantrol.Count > 0 && !String.IsNullOrEmpty(Model.lst_FormCantrol[0].dbtablecomments))
+    {
+        dbtablecomments = Model.lst_FormCantrol[0].dbtablecomments;
+
+        if (Model.lst_FormCantrol[0].CommentsID != null)
+        {
+            Commentid = Convert.ToInt32(Model.lst_FormCantrol[0].CommentsID);
+        }
+    }
+}
+
+@if(dbtablecomments != "" && Commentid!=1)
+{
+
+    <div class="card">
+        <div class="card-header">
+            <i class="fa fa-align-justify"></i> Comments
+
+        </div>
+
+        <br />
+        <div class="col-md-12" id="divajaxcmnt">
+            <div class="input">
+                @Html.TextAreaFor(model => model.AppTitle, new { placeholder = "Comments", @id = "txtcomment", @onclick = "Showbtn()", @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.AppTitle, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="col-lg-6" style="display:none;" id="divcncl">
+                <div class="input" style="margin-top:5px" id="divbtnrply">
+                    <input type="submit" id="comment-submit" class="btn btn-sm  btn-primary" value="Comments" onclick="SaveComment(@userid, @contentid,@did)">
+
+                    <a id="comment-submit" class="btn btn-sm " onclick=clkcancel()>Cancel</a>
+                    @*<a id="comment-submit" class="submit-input grad-btn ln-tr" style="background-color:#fff;color:#000;" onclick=clkcancel()>Cancel</a>*@
+                </div>
+            </div>
+
+
+            @*<div class="col-lg-6 col-lg-offset-6" style="display:none;" id="divsbmt">
+                <div class="input" style="margin-top:10px" id="divbtnrply">
+
+                
+                </div>
+            </div>*@
+
+            <div id="divcomment">
+
+            </div>
+
+        </div>
+    </div>
+
+}
+
+
+

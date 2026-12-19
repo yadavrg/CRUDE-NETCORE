@@ -1,0 +1,155 @@
+﻿@model WebApplication2.Models.FormFieldListViewModel
+
+@{
+    ViewData["Title"] = "FillPanel";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int pform_id = 0;
+    if (Model.FormID != null)
+    {
+        pform_id = (int)Model.FormID;
+    }
+}
+
+@section scripts
+    {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            $(".check").change(function () {
+
+                var rss =@pform_id;
+
+                if (rss > 0) {
+                    $("#btncreate").html("<i class='fa fa-dot-circle-o'></i > Save & Next");
+
+                }
+            })
+
+        });
+
+    </script>
+
+}
+@Html.Partial("~/Views/Shared/AdminPartialView.cshtml", pform_id)
+
+
+
+<div class="row">
+    <div class="col-lg-12">
+        @if (TempData["message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert" id="lblmsg">
+                @TempData["message"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg").hide();
+                    }, 15000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["alert"] != null)
+        {
+            <div class="alert alert-block alert-danger alert-dismissible fade show" role="alert" id="lblmsg1">
+                @TempData["alert"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg1").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-block alert-warning alert-dismissible fade show" role="alert" id="lblmsg2">
+                @TempData["error"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg2").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+</div>
+
+
+<form asp-action="FillPanel">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-align-justify"></i>Panel layout
+                </div>
+                @{
+                    @Html.HiddenFor(Model => Model.FormID);
+                    <div class="card-body" style="overflow: scroll;">
+
+                        <table class="table table-responsive-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Field</th>
+                                    <th>Width</th>
+                                    <th>Panel</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl_create_pnl">
+                                @if (Model != null && Model.lstFormField != null && Model.lstFormField.Count > 0)
+                                {
+
+                                    for (int p = 0; p < Model.lstFormField.Count; p++)
+                                    {
+                                        <tr id="tbl_pnl_row_@p">
+                                            @Html.HiddenFor(Model => Model.lstFormField[p].ID)
+                                            @Html.HiddenFor(Model => Model.lstFormField[p].FormID)
+                                            @Html.HiddenFor(Model => Model.lstFormField[p].UserID)
+                                            @Html.HiddenFor(Model => Model.lstFormField[p].TypeID)
+                                            <td>
+                                                @Html.DisplayFor(Model => Model.lstFormField[p].Label)
+                                            </td>
+                                            <td>
+                                                @Html.EditorFor(Model => Model.lstFormField[p].width, new { htmlAttributes = new { @class = "form-control check" } })
+                                            </td>
+                                            <td>
+                                                @Html.DropDownListFor(Model => Model.lstFormField[p].PanelID, Model.sli_lst, new { @class = "form-control check" })
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer">
+
+                        @*<input type="submit" class="btn btn-sm btn-primary" name="btncmd" value="Next" />*@
+                        <button type="submit" class="btn btn-sm btn-primary" id="btncreate">
+                            <i class="fa fa-dot-circle-o"></i> Next
+                        </button>
+                        <input type="submit" class="btn btn-sm btn-danger" name="btncmd" value="Reset" />
+
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</form>
+

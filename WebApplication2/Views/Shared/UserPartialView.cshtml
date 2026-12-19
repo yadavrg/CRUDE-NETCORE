@@ -1,0 +1,38 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit http://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@using WebApplication2
+@using WebApplication2.Helpers
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+
+
+@if (Model != null && Model > 0)
+{
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-body nav-manu-header">
+                    <ul class="nav nav-pills">
+                        <li class="nav-item">
+                            <a class="nav-link @Html.IsSelected("Home","Index")" asp-controller="Home" asp-action="Index" asp-route-id="@Model">Create</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @Html.IsSelected("Home","DataView")" asp-controller="Home" asp-action="DataView" asp-route-id="@Model">List View</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @Html.IsSelected("Home","CustomSelections")" asp-controller="Home" asp-action="CustomSelections" asp-route-id="@Model">Selections</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link  @Html.IsSelected("Home","CustomSearch")" asp-controller="Home" asp-action="CustomSearch" asp-route-id="@Model">Custom Search</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @Html.IsSelected("AdminPanel","FormCreation")" asp-controller="AdminPanel" asp-action="FormCreation" asp-route-id="@Model"><b>Data View Setting</b> </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+}

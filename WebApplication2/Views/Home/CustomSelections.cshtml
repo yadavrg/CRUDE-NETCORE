@@ -1,0 +1,118 @@
+﻿@model WebApplication2.Models.AppViewModel
+
+@{
+    ViewData["Title"] = "CustomSelections";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+    int pform_id = 0;
+    if (Model.FormId != null)
+    {
+        pform_id = (int)Model.FormId;
+    }
+}
+
+
+@Html.Partial("~/Views/Shared/UserPartialView.cshtml", pform_id)
+
+
+
+<div class="row">
+    <div class="col-lg-12">
+        @if (TempData["message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert" id="lblmsg">
+                @TempData["message"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg").hide();
+                    }, 15000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["alert"] != null)
+        {
+            <div class="alert alert-block alert-danger alert-dismissible fade show" role="alert" id="lblmsg1">
+                @TempData["alert"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg1").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-block alert-warning alert-dismissible fade show" role="alert" id="lblmsg2">
+                @TempData["error"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg2").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+</div>
+
+
+<form asp-action="CustomSelections">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    @if (Model != null && Model.lst_FormCantrol != null && Model.lst_FormCantrol.Count > 0)
+    {
+        @Html.HiddenFor(model => Model.FormId)
+        @Html.HiddenFor(model => Model.Defult_form_id)
+
+        for (int f = 0; f < Model.lst_FormCantrol.Count; f++)
+        {
+            if (Model.lst_FormCantrol[f] != null && Model.lst_FormCantrol[f].lst_DataViewQueryGroup != null && Model.lst_FormCantrol[f].lst_DataViewQueryGroup.Count > 0)
+            {
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fa fa-edit"></i><strong>@Model.lst_FormCantrol[f].Title Selection</strong>
+                            </div>
+                            <div class="card-body">
+                                @for (int qg = 0; qg < Model.lst_FormCantrol[f].lst_DataViewQueryGroup.Count; qg++)
+                                {
+
+                                    <h5><i class="cui-@Model.lst_FormCantrol[f].lst_DataViewQueryGroup[qg].Glyph icons font-1xl d-block">@Model.lst_FormCantrol[f].lst_DataViewQueryGroup[qg].Label</i></h5>
+
+                                    @if (Model.lst_FormCantrol[f].lst_DataViewQueryGroup[qg].lst_DataViewQuery != null && Model.lst_FormCantrol[f].lst_DataViewQueryGroup[qg].lst_DataViewQuery.Count > 0)
+                                    {
+                                        @for (int q = 0; q < Model.lst_FormCantrol[f].lst_DataViewQueryGroup[qg].lst_DataViewQuery.Count; q++)
+                                        {
+                                            <ul class="nav justify-content-start" style=" margin-left:5%">
+                                                <li class="nav-item">
+                                                    <a class="nav-link active" href="~/Home/DataView/?id=@Model.lst_FormCantrol[f].ID&sid=@Model.lst_FormCantrol[f].lst_DataViewQueryGroup[qg].lst_DataViewQuery[q].QueryID"><i class="cui-@Model.lst_FormCantrol[f].lst_DataViewQueryGroup[qg].Glyph icons font-1xl d-block">@Model.lst_FormCantrol[f].lst_DataViewQueryGroup[qg].lst_DataViewQuery[q].Label </i></a>
+                                                </li>
+                                            </ul>
+                                        }
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    }
+</form>

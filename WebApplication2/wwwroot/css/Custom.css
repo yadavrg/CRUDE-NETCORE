@@ -1,0 +1,59 @@
+li span.dtr-title input.search-input {
+    display: none;
+}
+
+.paginate_button.page-item {
+    padding: 1px !important;
+}
+
+.jqte_tool.jqte_tool_1 a.jqte_tool_label {
+    height: 30px;
+}
+
+.custombtndelete {
+    padding: 1px 2px 1px 2px !important;
+}
+
+.custombtnedit {
+    padding: 1px 2px 1px 2px !important;
+}
+
+.custombtnclone {
+    padding: 1px 2px 1px 2px !important;
+}
+
+
+@media (max-width: 576px) {
+    .main .container-fluid {
+        padding: 5px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .main .container-fluid {
+        padding: 5px !important;
+    }
+}
+
+tbody tr td {
+    white-space: nowrap;
+}
+
+
+@media (min-width: 576px) {
+    .modal-dialog {
+        max-width: 800px !important;
+    }
+}
+
+.nav-manu-header {
+    padding: 3px 5px 3px 5px;
+}
+
+.nav-manu-header ul li.nav-item {
+    margin: 3px;    
+}
+
+.nav-manu-header ul li.nav-item a.nav-link {
+    padding: 4px 8px 4px 8px;
+}

@@ -1,0 +1,244 @@
+﻿@model WebApplication2.Models.DataViewQueryGroupListViewModel
+
+@{
+    ViewData["Title"] = "ManageDataViewQueryGroup";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int pform_id = 0;
+    if (Model.ViewID != null)
+    {
+        pform_id = (int)Model.ViewID;
+    }
+}
+
+
+
+
+
+@section scripts
+    {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+
+            var table = $("#example").DataTable();
+        });
+
+
+        /*
+         function AddRow() {
+            try {
+                var rowcount = 0;
+                rowcount = parseInt($("#panel_count").val());
+
+                rowcount = parseInt(rowcount) + 1;
+
+                var rowtext = "<tr id='tbl_pnl_row_" + rowcount + "'><input id='lst_DataViewQueryGroup_" + rowcount + "__QueryGroupID' name='lst_DataViewQueryGroup[" + rowcount + "].QueryGroupID' type='hidden' value=''><input id='lst_DataViewQueryGroup_" + rowcount + "__ViewID' name='lst_DataViewQueryGroup[" + rowcount + "].ViewID' type='hidden' value=''><td><input data-val='true' data-val-required='The chk_select field is required.' id='lst_DataViewQueryGroup_" + rowcount + "__chk_select' name='lst_DataViewQueryGroup[" + rowcount + "].chk_select' type='checkbox' value='true'></td><td><input class='form-control text-box single-line' id='lst_DataViewQueryGroup_" + rowcount + "__Label' name='lst_DataViewQueryGroup[" + rowcount + "].Label' type='text' value=''></td><td><input class='form-control text-box single-line' id='lst_DataViewQueryGroup_" + rowcount + "__Glyph' name='lst_DataViewQueryGroup[" + rowcount + "].Glyph' type='text' value=''></td><td><textarea class='form-control' id='lst_DataViewQueryGroup_" + rowcount + "__Description' name='lst_DataViewQueryGroup[" + rowcount + "].Description'></textarea></td><td><input class='form-control text-box single-line' id='lst_DataViewQueryGroup_" + rowcount + "__GroupOrder' name='lst_DataViewQueryGroup[" + rowcount + "].GroupOrder' type='number' value=''></td></tr>";
+
+                $("#tbl_create_pnl").append(rowtext);
+
+                $("#panel_count").val(rowcount)
+
+            } catch (e) { }
+        }
+        function DeleteRow() {
+            try {
+                var rowcount = 0;
+                rowcount = parseInt($("#panel_count").val());
+                rowcount = parseInt(rowcount) + 1;
+
+                for (var i = 0; i < rowcount; i++) {
+                    if ($("#lst_DataViewQueryGroup_" + i + "__chk_select").prop("checked") == true) {
+                        $("#tbl_pnl_row_" + i).hide();
+                    }
+                }
+
+            } catch (e) { }
+        }
+        */
+    </script>
+}
+
+
+@Html.Partial("~/Views/Shared/AdminPartialView.cshtml", pform_id)
+
+
+<div class="row">
+    <div class="col-lg-12">
+        @if (TempData["message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert" id="lblmsg">
+                @TempData["message"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg").hide();
+                    }, 15000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["alert"] != null)
+        {
+            <div class="alert alert-block alert-danger alert-dismissible fade show" role="alert" id="lblmsg1">
+                @TempData["alert"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg1").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-block alert-warning alert-dismissible fade show" role="alert" id="lblmsg2">
+                @TempData["error"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg2").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+</div>
+
+<form asp-controller="AdminPanel" asp-action="ManageDataViewQueryGroup" method="post" enctype="multipart/form-data" class="form-horizontal">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    @Html.HiddenFor(Model => Model.QueryGroupID)
+    @Html.HiddenFor(Model => Model.ViewID)
+
+    @if (Model.ViewID > 0)
+    {
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-align-justify"></i>Manage Data View Query Group
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-4 col-md-6 col-sm-6">
+                                @Html.LabelFor(Model => Model.Label)
+                                @Html.EditorFor(model => Model.Label, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.Label, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-lg-4 col-md-6 col-sm-6">
+                                @Html.LabelFor(Model => Model.Glyph)
+                                @Html.EditorFor(model => Model.Glyph, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.Glyph, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-lg-4 col-md-6 col-sm-6">
+                                @Html.LabelFor(Model => Model.GroupOrder)
+                                @Html.EditorFor(model => Model.GroupOrder, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.GroupOrder, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-lg-12">
+                                @Html.LabelFor(Model => Model.Description)
+                                @Html.TextAreaFor(model => Model.Description, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.Description, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+
+                        <input type="submit" class="btn btn-sm btn-primary" name="btncmd" value="Submit" />
+                        <input type="submit" class="btn btn-sm btn-danger" name="btncmd" value="Reset" />
+
+                        <a target="_self" href="~/AdminPanel/ManageDataViewQuery?id=@Model.ViewID">
+                            <button type="button" class="btn btn-sm btn-info">Next</button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-align-justify"></i>View Data View Query Group
+                    </div>
+                    @{
+                        int pnlgrpcount = -1;
+                        <div class="card-body" style="overflow: scroll;">
+
+                            <table cellpadding="0" cellspacing="0" border="0" id="example" class="table table-striped table-bordered" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>Label</th>
+                                        <th>Glyph</th>
+                                        <th>Description</th>
+                                        <th>Group Order</th>
+                                        <th>Edit</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbl_create_pnl">
+                                    @if (Model != null && Model.lst_DataViewQueryGroup != null && Model.lst_DataViewQueryGroup.Count > 0)
+                                    {
+
+                                        for (int p = 0; p < Model.lst_DataViewQueryGroup.Count; p++)
+                                        {
+                                            <tr id="tbl_pnl_row_@p">
+                                                @Html.HiddenFor(Model => Model.lst_DataViewQueryGroup[p].QueryGroupID)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewQueryGroup[p].ViewID)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewQueryGroup[p].Label)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewQueryGroup[p].Glyph)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewQueryGroup[p].Description)
+                                                @Html.HiddenFor(Model => Model.lst_DataViewQueryGroup[p].GroupOrder)
+
+
+
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewQueryGroup[p].Label)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewQueryGroup[p].Glyph)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewQueryGroup[p].Description)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(Model => Model.lst_DataViewQueryGroup[p].GroupOrder)
+                                                </td>
+                                                <td><a href="~/AdminPanel/ManageDataViewQueryGroup?id=@Model.lst_DataViewQueryGroup[p].ViewID&did=@Model.lst_DataViewQueryGroup[p].QueryGroupID">Edit</a></td>
+                                            </tr>
+
+                                            { pnlgrpcount = p; }
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+
+
+                        </div>
+
+                        if (pnlgrpcount != null)
+                        {
+                            <input type="hidden" id="panel_count" value="@pnlgrpcount" />
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+    }
+</form>
+

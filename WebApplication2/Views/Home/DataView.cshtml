@@ -1,0 +1,967 @@
+﻿@model WebApplication2.Models.AppViewModel
+
+@{
+    ViewData["Title"] = "DataView";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+    int pform_id = 0;
+    if (Model.FormId != null)
+    {
+        pform_id = (int)Model.FormId;
+    }
+}
+
+@Html.Partial("~/Views/Shared/UserPartialView.cshtml", pform_id)
+
+
+<div class="row">
+    <div class="col-lg-12">
+        @if (TempData["message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert" id="lblmsg">
+                @TempData["message"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg").hide();
+                    }, 15000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["alert"] != null)
+        {
+            <div class="alert alert-block alert-danger alert-dismissible fade show" role="alert" id="lblmsg1">
+                @TempData["alert"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg1").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-block alert-warning alert-dismissible fade show" role="alert" id="lblmsg2">
+                @TempData["error"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg2").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+</div>
+
+@if (TempData["filedownload"] != null)
+{
+    <div class="row">
+        <div class="col-lg-12">
+            <button class="btn btn-sm btn-info">
+                <a href="@TempData["filedownload"]">Download</a>
+            </button>
+        </div>
+    </div>
+}
+
+<form asp-controller="Home" asp-action="DataView" method="post" enctype="multipart/form-data" class="form-horizontal">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    @try
+    {
+        int SearchKeyCount = -1;
+        if (Model != null && Model.lst_FormCantrol != null && Model.lst_FormCantrol.Count == 1)
+        {
+            for (int s = 0; s < Model.lst_FormCantrol[0].lst_FormField.Count; s++)
+            {
+
+                SearchKeyCount = s;
+
+                @Html.HiddenFor(Model => Model.lst_FormCantrol[0].lst_FormField[s].dbcolumn)
+                @Html.HiddenFor(Model => Model.lst_FormCantrol[0].lst_FormField[s].defaultvalue)
+
+
+
+                <input type="hidden" id="keyname_@s" value="@Model.lst_FormCantrol[0].lst_FormField[s].dbcolumn" />
+                <input type="hidden" id="val_@s" value="@Model.lst_FormCantrol[0].lst_FormField[s].defaultvalue" />
+            }
+        }
+        <input type="hidden" id="hidSearchKeyCount" value="@SearchKeyCount" />
+        <input type="hidden" id="hdPrimarykey" value="@Model.AppPrimaryKey" />
+
+    }
+    catch (Exception ex)
+    { }
+
+    @try
+    {
+        int tblcolumnCount = -1; int sortindex = 0; int flag_value = 0;
+        if (Model != null && Model.lst_Form_SideBar != null && Model.lst_Form_SideBar.Count == 1 && Model.lst_Form_SideBar[0].lst_FormField != null && Model.lst_Form_SideBar[0].lst_FormField.Count > 0)
+        {
+            flag_value = Model.lst_Form_SideBar[0].Flags != null ? (int)Model.lst_Form_SideBar[0].Flags : 0;
+
+            for (int tcc = 0; tcc < Model.lst_Form_SideBar[0].lst_FormField.Count; tcc++)
+            {
+                if (Model.lst_Form_SideBar[0].lst_FormField[tcc].lst_Flags.Contains(256))
+                {
+                    sortindex = tcc + 1;
+                }
+                tblcolumnCount = tcc;
+
+                <input type="hidden" id="hidtblcoldetail_@tcc" data-dbcolumn="@Model.lst_Form_SideBar[0].lst_FormField[tcc].dbcolumn" data-xmlname="@Model.lst_Form_SideBar[0].lst_FormField[tcc].obj_FormFieldType.xmlname" />
+
+            }
+        }
+        <input type="hidden" id="hid_flag_value" value="@flag_value" />
+        <input type="hidden" id="hidtblcolumnCount" value="@tblcolumnCount" />
+        <input type="hidden" id="hidsortindex" value="@sortindex" />
+    }
+    catch (Exception ex)
+    { }
+
+    @try
+    {
+        if (Model != null && Model.lst_Form_SideBar != null && Model.lst_Form_SideBar.Count == 1 && Model.lst_Form_SideBar[0].obj_DataViewQuery != null && Model.lst_Form_SideBar[0].obj_DataViewQuery.DBWhere != null)
+        {
+            <input type="hidden" id="hiddataviewqurey" value="@Model.lst_Form_SideBar[0].obj_DataViewQuery.DBWhere" />
+        }
+        else
+        {
+            <input type="hidden" id="hiddataviewqurey" value="" />
+        }
+    }
+    catch (Exception ex)
+    { }
+
+    @try
+    {
+        int hidcountdataviewaction = -1;
+        @if (Model != null && Model.lst_DataViewAction != null && Model.lst_DataViewAction.Count > 0)
+        {
+            for (int hb = 0; hb < Model.lst_DataViewAction.Count; hb++)
+            {
+                hidcountdataviewaction = hb;
+
+                <input type="hidden" id="hiddataviewaction_@hb" data-Label="@Model.lst_DataViewAction[hb].Label" data-ActionID="@Model.lst_DataViewAction[hb].ActionID" data-ActionType="@Model.lst_DataViewAction[hb].ActionType" data-Tooltip="@Model.lst_DataViewAction[hb].Tooltip" data-CSSBtn="@Model.lst_DataViewAction[hb].CSSBtn" data-CSSButton="@Model.lst_DataViewAction[hb].CSSButton" data-ActionExpression="@Model.lst_DataViewAction[hb].ActionExpression" data-IsPerRow="@Model.lst_DataViewAction[hb].IsPerRow" data-Glyph="@Model.lst_DataViewAction[hb].Glyph" />
+
+                // @Html.Raw(Model.lst_DataViewAction[hb].ActionExpression)
+            }
+        }
+        <input type="hidden" id="hidcountdataviewaction" value="@hidcountdataviewaction" />
+    }
+    catch (Exception ex)
+    { }
+
+
+    @Html.HiddenFor(Model => Model.FormId)
+    @Html.HiddenFor(Model => Model.Defult_form_id)
+    @Html.HiddenFor(Model => Model.Defult_TableName)
+    @Html.HiddenFor(Model => Model.DEfult_ColumnName)
+
+    @if (Model != null && Model.lst_dt_view != null && Model.lst_dt_view.Count > 0)
+    {
+        for (int f = 0; f < Model.lst_dt_view.Count; f++)
+        {
+            @Html.HiddenFor(Model => Model.lst_dt_view[f].Columns.Count)
+
+
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fa fa-align-justify"></i>
+                            @if (Model != null && Model.lst_Form_SideBar != null && Model.lst_Form_SideBar.Count > 0)
+                            {
+                                @Html.Raw(Model.lst_Form_SideBar[0].Title)
+                            }
+                        </div>
+
+
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-lg-2 col-md-4 col-sm-5 col-6">
+                                    @Html.DropDownListFor(Model => Model.Select_Export_Type, Model.lst_sli, new { @class = "form-control" })
+                                </div>
+                                <input type="submit" style="margin-right: 5px" class="btn btn-success" name="btncmd" value="Export" />
+
+                                <input type="button" style="margin-right: 5px" class="btn btn-success" name="btncmd" value="Email send" data-toggle='modal' data-target='#EmailfieldModal' />
+
+
+
+                                @if (Model != null && Model.lst_DataViewAction != null && Model.lst_DataViewAction.Count > 0)
+                                {
+                                    for (int ab = 0; ab < Model.lst_DataViewAction.Count; ab++)
+                                    {
+                                        if (Model.lst_DataViewAction[ab].IsPerRow == false)
+                                        {
+                                            int actiontype = Convert.ToInt32(Model.lst_DataViewAction[ab].ActionType);
+                                            if (actiontype == 1)
+                                            {
+
+                                                <span style="margin-right: 5px" data-actionid="@Model.lst_DataViewAction[ab].ActionID" class="@Model.lst_DataViewAction[ab].CSSButton" onclick="openmodelforhttplink(@Model.lst_DataViewAction[ab].ActionID)" data-toggle="tooltip" title="@Model.lst_DataViewAction[ab].Tooltip"><i class="fa fa-@Model.lst_DataViewAction[ab].Glyph"></i>@Model.lst_DataViewAction[ab].Label</span>
+
+                                            }
+                                            else if (actiontype == 2)
+                                            {
+                                                <span style="margin-right: 5px" data-actionid="@Model.lst_DataViewAction[ab].ActionID" onclick="openmodelforsqlcommand(@Model.lst_DataViewAction[ab].ActionID)" class="@Model.lst_DataViewAction[ab].CSSButton" data-toggle="tooltip" title="@Model.lst_DataViewAction[ab].Tooltip"><i class="fa fa-@Model.lst_DataViewAction[ab].Glyph"></i>@Model.lst_DataViewAction[ab].Label</span>
+                                            }
+                                            else if (actiontype == 4)
+                                            {
+                                                <span style="margin-right: 5px" data-actionid="@Model.lst_DataViewAction[ab].ActionID" onclick="openmodelforsqlProcedure(@Model.lst_DataViewAction[ab].ActionID)" class="@Model.lst_DataViewAction[ab].CSSButton" data-toggle="tooltip" title="@Model.lst_DataViewAction[ab].Tooltip"><i class="fa fa-@Model.lst_DataViewAction[ab].Glyph"></i>@Model.lst_DataViewAction[ab].Label</span>
+                                            }
+                                            else if (actiontype == 8)
+                                            {
+                                                <span style="margin-right: 5px" data-actionid="@Model.lst_DataViewAction[ab].ActionID" onclick="openmodelforjavascript(@Model.lst_DataViewAction[ab].ActionID)" class="btn-javascript-@Model.lst_DataViewAction[ab].ActionID @Model.lst_DataViewAction[ab].CSSButton" data-toggle="tooltip" title="@Model.lst_DataViewAction[ab].Tooltip"><i class="fa fa-@Model.lst_DataViewAction[ab].Glyph"></i>@Model.lst_DataViewAction[ab].Label</span>
+                                            }
+                                        }
+                                    }
+                                }
+                            </div>
+
+                        </div>
+
+
+                        <div class="card-body" style="overflow: scroll;">
+
+                            <div class="row">
+                                @if (Model != null && Model.lst_Form_SideBar != null && Model.lst_Form_SideBar.Count > 0)
+                                {
+                                    @Html.Raw(Model.lst_Form_SideBar[0].Description)
+                                }
+                            </div>
+
+                            <table cellpadding="0" cellspacing="0" border="0" id="example" class="table table-striped table-bordered" style="width:100%">
+                                @if (Model.lst_dt_view[f] != null)
+                                {
+                                    <thead>
+                                        @if(Model.lst_dt_view[f].Columns.Count > 0)
+                                        {
+                                            <tr>
+                                                @for (int fh = 0; fh < Model.lst_dt_view[f].Columns.Count; fh++)
+                                                {
+                                                    <th>@Model.lst_dt_view[f].Columns[fh].ColumnName.Replace("_", " ")<input type="text" data-column="@fh" class="form-control search-input" /></th>
+                                                }
+                                                <th>Default Action</th>
+                                                @if (Model != null && Model.lst_DataViewAction != null && Model.lst_DataViewAction.Count > 0)
+                                                {
+                                                    int printca = 0;
+                                                    for (int b = 0; b < Model.lst_DataViewAction.Count; b++)
+                                                    {
+                                                        if (Model.lst_DataViewAction[b].IsPerRow == true && printca == 0)
+                                                        {
+                                                            printca = printca + 1;
+
+                                                            <th>Custom Action</th>
+                                                        }
+                                                    }
+                                                }
+                                            </tr>
+                                        }
+                                    </thead>
+                                    <tbody></tbody>
+                                }
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        }
+    }
+
+</form>
+
+<script src="~/js/JQureyDataTablePagination.js"></script>
+
+@*<script src="~/js/jquery-1.7.2.js"></script>
+    <script src="~/js/jquery-ui.js"></script>*@
+
+@section scripts
+    {
+    <script>
+        $(document).ready(function ()
+        {
+            initBootstrapDatatable();
+            $('.jqte-test').jqte();
+
+        });
+
+        function closemodelpopup() {
+
+            var From = $("#lst_Email_0__EmailAddress").val();
+            var Password = $("#lst_Email_0__SMTPPassword").val();
+            var To = $("#lst_Email_0__ToEmail").val();
+            var Subject = $("#lst_Email_0__EmailSubject").val();
+            var Message = $("#lst_Email_0__EmailBoby").val();
+            var HOST = $("#lst_Email_0__SMTPServer").val();
+            var PORT = $("#lst_Email_0__SMTPPort").val();
+            var ENABLESSL = $("#lst_Email_0__SMTPEncryption").val();
+
+            $.ajax({
+                type: "POST",
+                url: '/Home/sendMail',
+                data: { From: From, Password: Password, To: To, Subject: Subject, Message: Message, HOST: HOST, PORT: PORT, ENABLESSL: ENABLESSL },
+                dataType: "json",
+                success: function (response) {
+
+                   // alert(response);
+
+                }
+
+
+            });
+        }
+
+        function initBootstrapDatatable() {
+
+            var Defult_form_id = $("#Defult_form_id").val();
+
+            var PrimarykeyField = $("#hdPrimarykey").val();
+
+            var Columns_Count = $("#lst_dt_view_0__Columns_Count").val()
+            var hiddataviewqurey = $("#hiddataviewqurey").val();
+
+            var searchkeyvalue = [{ keyname: Defult_form_id, searchval: Columns_Count, dataviewqry: hiddataviewqurey }];
+
+            try {
+                var hidSearchKeyCount = parseInt($("#hidSearchKeyCount").val());
+                if (hidSearchKeyCount > 0) {
+                    for (var s = 0; s < hidSearchKeyCount; s++) {
+                        searchkeyvalue.push({ keyname: $("#keyname_" + s).val(), searchval: $("#val_" + s).val(), dataviewqry: "" });
+                    }
+                }
+            } catch (e) { alert(e); }
+
+            ////    alert(JSON.stringify(searchkeyvalue));
+
+            var Searchpr = searchkeyvalue; /// = { Form_id: Defult_form_id, colcount: Columns_Count};
+
+            var dtcolumns = $("#DEfult_ColumnName").val().split(',');
+
+            var hidtblcolumnCount = parseInt($("#hidtblcolumnCount").val());
+
+            var datacolumnsStruct = [{ "data": PrimarykeyField, "name": PrimarykeyField, "autowidth": true }];
+
+            var Defult_TableName = $("#Defult_TableName").val();
+
+            try {
+                if (hidtblcolumnCount >= 0) {
+                    for (var t = 0; t <= hidtblcolumnCount; t++) {
+
+                        var data_xmlname = $("#hidtblcoldetail_" + t).data("xmlname");
+                        var data_dbcolumn = $("#hidtblcoldetail_" + t).data("dbcolumn");
+
+                        if (data_xmlname.toLowerCase() == "image")
+                        {
+
+                            (function (data_dbcolumn) {
+                                datacolumnsStruct.push({ "render": function (val, type, obj) { return '<a class="image-popup-no-margins" href="/UploadedFiles/' + Defult_TableName + '/' + obj[data_dbcolumn] + '" > <img  src="/UploadedFiles/' + Defult_TableName + '/' + obj[data_dbcolumn] + '" height="60px" /> </a>' } });
+                            })(data_dbcolumn);
+                        }
+                        else if (data_xmlname.toLowerCase() == "document") {
+
+                            (function (data_dbcolumn) {
+                                datacolumnsStruct.push({ "render": function (val, type, obj) { return '<a target="_blank" href="/UploadedFiles/' + Defult_TableName + '/' + obj[data_dbcolumn] + '" class="clsserversidedoc" data-countid=' + t + '  >Open </a>' } });
+                            })(data_dbcolumn);
+
+                        }
+                        else if (data_xmlname.toLowerCase() == "url") {
+
+
+                            (function (data_dbcolumn) {
+                                datacolumnsStruct.push({ "render": function (val, type, obj) { return '<a target="_blank" href="' + obj[data_dbcolumn] + '" class="clsserversidefile" data-countid=' + t + '  >Open </a>' } });
+                            })(data_dbcolumn);
+                        }
+                        else if(data_dbcolumn != null && data_dbcolumn != undefined && data_dbcolumn != "")
+                        {
+
+                            datacolumnsStruct.push({ "data": data_dbcolumn, "name": data_dbcolumn, "autowidth": true });
+                        }
+                    }
+                }
+            } catch (e) { alert(e); }
+            
+            var btn_defult = "";
+
+            datacolumnsStruct.push({ "render": function (val, type, obj) { return '<a  style="margin-right: 5px" data-toggle="tooltip" title="Edit" class="btn-sm btn-dark " target="_blank" href="/Home/Index/?id=' + Defult_form_id + '&did=' + obj[$("#hdPrimarykey").val()] + '" ><i class="fa fa-edit"></i></a>            <span  style="margin-right: 5px"  data-toggle="tooltip" title="Delete"  class="btn-sm btn-danger " onclick="deleteData(' + Defult_form_id + ', ' + obj[$("#hdPrimarykey").val()] + ');"><i class="fa fa-trash"></i></span>            <a style="margin-right: 5px" data-toggle="tooltip" title="Clone"  class="btn-sm btn-secondary " target="_blank" href="/Home/Index/?id=' + Defult_form_id + '&did=' + obj[$("#hdPrimarykey").val()] + '&clo=1" ><i class="fa fa-copy"></i></a>            <a style="margin-right: 5px" data-toggle="tooltip" title="View" class="btn-sm btn-info " target="_blank" href="/Home/View/?id=' + Defult_form_id + '&did=' + obj[$("#hdPrimarykey").val()] + '" ><i class="fa fa-eye"></i></a>' } });
+
+
+            var hidcountdataviewaction = parseInt($("#hidcountdataviewaction").val());
+            if (hidcountdataviewaction >= 0) {
+
+                var customaction = "";
+                for (var dva = 0; dva <= hidcountdataviewaction; dva++) {
+
+                    var actiontype = parseInt($("#hiddataviewaction_" + dva).data("actiontype"));
+                    if ($("#hiddataviewaction_" + dva).data("isperrow") == 'True') {
+                        if (actiontype == 1) {
+                            customaction = customaction + '<span style="margin-right: 5px; cursor: pointer;"  data-actionid="' + $("#hiddataviewaction_" + dva).data("actionid") + '"   class="' + $("#hiddataviewaction_" + dva).data("cssbutton") + '"  onclick="openmodelforhttplink(' + $("#hiddataviewaction_" + dva).data("actionid") + ')"  data-toggle="tooltip" title="' + $("#hiddataviewaction_" + dva).data("tooltip") + '"  ><i class="fa fa-' + $("#hiddataviewaction_" + dva).data("glyph") + '"></i>' + $("#hiddataviewaction_" + dva).data("label") + '</span>';   ///openmodelforhttplink    HttplinkModal
+
+                        }
+                        else if (actiontype == 2) {
+                            customaction = customaction + '<span  style="margin-right: 5px; cursor: pointer;" data-actionid="' + $("#hiddataviewaction_" + dva).data("actionid") + '" onclick="openmodelforsqlcommand(' + $("#hiddataviewaction_" + dva).data("actionid") + ')" class="' + $("#hiddataviewaction_" + dva).data("cssbutton") + '" data-toggle="tooltip" title="' + $("#hiddataviewaction_" + dva).data("tooltip") + '"  ><i class="fa fa-' + $("#hiddataviewaction_" + dva).data("glyph") + '"></i>' + $("#hiddataviewaction_" + dva).data("label") + '</span>';
+                        }
+                        else if (actiontype == 4) {
+                            customaction = customaction + '<span  style="margin-right: 5px; cursor: pointer;"  data-actionid="' + $("#hiddataviewaction_" + dva).data("actionid") + '" onclick="openmodelforsqlProcedure(' + $("#hiddataviewaction_" + dva).data("actionid") + ')"  class="' + $("#hiddataviewaction_" + dva).data("cssbutton") + '" data-toggle="tooltip" title="' + $("#hiddataviewaction_" + dva).data("tooltip") + '"  ><i class="fa fa-' + $("#hiddataviewaction_" + dva).data("glyph") + '"></i>' + $("#hiddataviewaction_" + dva).data("label") +'</span>';
+                        }
+                        else if (actiontype == 8) {
+                            customaction = customaction + '<span  style="margin-right: 5px; cursor: pointer;" data-actionid="' + $("#hiddataviewaction_" + dva).data("actionid") + '" onclick="openmodelforjavascript(' + $("#hiddataviewaction_" + dva).data("actionid") + ')"  class="btn-javascript-' + $("#hiddataviewaction_" + dva).data("actionid") +' ' + $("#hiddataviewaction_" + dva).data("cssbutton") + '" data-toggle="tooltip" title="' + $("#hiddataviewaction_" + dva).data("tooltip") + '"  ><i class="fa fa-' + $("#hiddataviewaction_" + dva).data("glyph") + '"></i>' + $("#hiddataviewaction_" + dva).data("label") + '</span>';///JavaScript    openmodelforjavascript
+                        }
+                    }
+                }
+                if (customaction != "") {
+                    (function (dva) {
+                        datacolumnsStruct.push({ "render": function (val, type, obj) { return customaction } });///openmodelforhttplink    HttplinkModal
+                    })(dva);
+                }
+            }
+
+           //alert(JSON.stringify(datacolumnsStruct));
+
+            Decleor_DataTable_Columns("", "/Home/DataView", Searchpr, datacolumnsStruct, $("#hidsortindex").val());
+        }
+
+        function deleteData(formid, dataid) {
+
+            var retVal = confirm("Do you want to delete ?");
+
+            if (retVal == true) {
+
+                try {
+                    $.ajax({
+                        type: "POST",
+                        url: "/Home/DeleteRow?formid=" + formid + "&dataid=" + dataid,
+                        contentType: "application/json; charset=utf-8",
+                        dataType: "json",
+                        success: function (response) {
+
+                            if (response == true) {
+                                initBootstrapDatatable();
+                            }
+                        }
+                    });
+
+                } catch (e) { alert(e); }
+            }
+        }
+
+        function openmodelforsqlcommand(actionid) {
+            $("#hidmodelactionidforcommand").val(actionid);
+            $("#CommandModalbody").empty();
+            $("#hidCommandModalparamcount").val(-1);
+
+            try {
+                $.ajax({
+                    type: "GET",
+                    url: "/Home/getActionParameter?ActionId=" + actionid,
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (response) {
+
+                        var paramcount = parseInt(response.paramcount);
+                        $("#hidCommandModalparamcount").val(paramcount);
+                        if (paramcount > 0) {
+                            $('#hidtrgCommandModal').trigger("click");
+
+                            for (var i = 0; i < paramcount; i++) {
+
+                                $("#CommandModalbody").append(" <label id='lblCommandModal" + i + "'>" + response.lstactionpara[i].label + "</label> <input type = 'hidden' id='hidCommandModalparamname" + i + "' value='" + response.lstactionpara[i].paramName + "' /><input type='text' id='txtCommandModal" + i + "' class='form-control' value='" + response.lstactionpara[i].defaultValue +"' /> ");
+
+                            }
+                        }
+                        else {
+                            Executesqlcommand();
+                        }
+                    }
+                });
+
+            } catch (e) { alert(e); }
+        }
+
+        function openmodelforsqlProcedure(actionid) {
+            $("#hidmodelactionidforprocedure").val(actionid);
+            $("#ProcedureModalbody").empty();
+            $("#hidProcedureModalparamcount").val(-1);
+
+            try {
+                $.ajax({
+                    type: "GET",
+                    url: "/Home/getActionParameter?ActionId=" + actionid,
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (response) {
+
+                        var paramcount = parseInt(response.paramcount);
+                        $("#hidProcedureModalparamcount").val(paramcount);
+
+                        if (paramcount > 0) {
+                            $('#hidtrgProcedureModal').trigger("click");
+
+                            for (var i = 0; i < paramcount; i++) {
+
+                                $("#ProcedureModalbody").append("<label id='lblProcedureModal" + i + "'>" + response.lstactionpara[i].label + "</label> <input type='hidden' id='hidProcedureModalparamname" + i + "' value='" + response.lstactionpara[i].paramName + "' /> <input type='text' id='txtProcedureModal" + i + "' class='form-control' value='" + response.lstactionpara[i].defaultValue +"' />");
+
+                            }
+                        }
+                        else {
+                            ExecutesqlProcedure();
+                        }
+                    }
+                });
+
+            } catch (e) { alert(e); }
+        }
+
+        function openmodelforhttplink(actionid) {
+            /// HttplinkModal
+
+            $("#hidmodelactionidforHttplink").val(actionid);
+            $("#HttplinkModalbody").empty();
+            $("#hidHttplinkModalparamcount").val(-1);
+
+            try {
+                $.ajax({
+                    type: "GET",
+                    url: "/Home/getActionParameter?ActionId=" + actionid,
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (response) {
+
+                        var paramcount = parseInt(response.paramcount);
+                        $("#hidHttplinkModalparamcount").val(paramcount);
+                        if (paramcount > 0) {
+                            $('#hidtrgHttplinkModal').trigger("click");
+                            for (var i = 0; i < paramcount; i++) {
+
+                                $("#HttplinkModalbody").append(" <label id='lblHttplinkModal" + i + "'>" + response.lstactionpara[i].label + "</label> <input type = 'hidden' id='hidHttplinkModalparamname" + i + "' value='" + response.lstactionpara[i].paramName + "' /><input type='text' id='txtHttplinkModal" + i + "' class='form-control' value='" + response.lstactionpara[i].defaultValue + "' /> ");
+
+                            }
+                        }
+                        else {
+                            ExecuteHttpPost();
+                        }
+                    }
+                });
+
+            } catch (e) { alert(e); }
+        }
+
+        function openmodelforjavascript(actionid) {
+            $("#hidmodelactionidforJavaScript").val(actionid);
+            $("#JavaScriptModalbody").empty();
+            $("#hidJavaScriptModalparamcount").val(-1);
+
+            try {
+                $.ajax({
+                    type: "GET",
+                    url: "/Home/getActionParameter?ActionId=" + actionid,
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (response) {
+
+                        var paramcount = parseInt(response.paramcount);
+                        $("#hidJavaScriptModalparamcount").val(paramcount);
+                        if (paramcount > 0) {
+                            $('#hidtrgJavaScriptModal').trigger("click");
+
+                            for (var i = 0; i < paramcount; i++) {
+
+                                $("#JavaScriptModalbody").append(" <label id='lblJavaScriptModal" + i + "'>" + response.lstactionpara[i].label + "</label> <input type = 'hidden' id='hidJavaScriptModalparamname" + i + "' value='" + response.lstactionpara[i].paramName + "' /><input type='text' id='" + response.lstactionpara[i].paramName + "' class='form-control' value='" + response.lstactionpara[i].defaultValue + "' /> ");
+
+                            }
+                        }
+                    }
+                });
+
+            } catch (e) { alert(e); }
+        }
+
+        function closeandclearmodelforsqlcommand() {
+
+            $("#hidmodelactionidforcommand").val(0);
+            $("#CommandModalbody").empty();
+            $("#hidCommandModalparamcount").val(-1);
+
+        }
+
+        function closeandclearmodelforsqlProcedure() {
+            $("#hidmodelactionidforprocedure").val(0);
+            $("#ProcedureModalbody").empty();
+            $("#hidProcedureModalparamcount").val(-1);
+
+        }
+
+        function closeandclearmodelforhttplink() {
+
+            $("#hidmodelactionidforHttplink").val(0);
+            $("#HttplinkModalbody").empty();
+            $("#hidHttplinkModalparamcount").val(-1);
+        }
+
+        function cloaseandclearmodelforjavascript() {
+            $("#hidmodelactionidforJavaScript").val(0);
+            $("#JavaScriptModalbody").empty();
+            $("#hidJavaScriptModalparamcount").val(-1);
+
+        }
+
+        function Executesqlcommand() {
+            try {
+
+                var retVal = confirm("Do you want to Execute ?");
+
+                if (retVal == true) {
+                    var hidmodelactionidforcommand = parseInt($("#hidmodelactionidforcommand").val());
+                var hidCommandModalparamcount = parseInt($("#hidCommandModalparamcount").val());
+
+                var keys_ary = [];
+                var values_ary = [];
+
+                var keyvalue = [];
+
+                if (hidmodelactionidforcommand > 0 && hidCommandModalparamcount > 0) {
+                    for (var i = 0; i < hidCommandModalparamcount; i++) {
+                        keys_ary.push($("#hidCommandModalparamname" + i).val());
+                        values_ary.push($("#txtCommandModal" + i).val());
+
+                        keyvalue.push({ key: $("#hidCommandModalparamname" + i).val(), value: $("#txtCommandModal" + i).val() });
+                    }
+                }
+                if (hidmodelactionidforcommand > 0) {
+
+                    $.ajax({
+                        type: "POST",
+                        url: "/Home/ExicuteDBSQLCommand?actionid=" + hidmodelactionidforcommand + "&keyvalue=" + JSON.stringify(keyvalue),
+                        contentType: "application/json; charset=utf-8",
+                        dataType: "json",
+                        success: function (response) {
+
+                            closeandclearmodelforsqlcommand();
+
+                            //alert(JSON.stringify(response));
+                        }
+                    });
+
+                }
+            }
+            }
+            catch (e) { alert(e); }
+
+        }
+
+        function ExecutesqlProcedure() {
+            try {
+
+                var retVal = confirm("Do you want to Execute ?");
+
+                if (retVal == true) {
+                    var hidmodelactionidforprocedure = parseInt($("#hidmodelactionidforprocedure").val());
+                var hidProcedureModalparamcount = parseInt($("#hidProcedureModalparamcount").val());
+
+                var keys_ary = [];
+                var values_ary = [];
+
+                var keyvalue = [];
+
+                if (hidmodelactionidforprocedure > 0 && hidProcedureModalparamcount > 0) {
+                    for (var i = 0; i < hidProcedureModalparamcount; i++) {
+                        keys_ary.push($("#hidProcedureModalparamname" + i).val());
+                        values_ary.push($("#txtProcedureModal" + i).val());
+
+                        keyvalue.push({ key: $("#hidProcedureModalparamname" + i).val(), value: $("#txtProcedureModal" + i).val()});
+                    }
+                }
+
+                    if (hidmodelactionidforprocedure > 0) {
+
+                        $.ajax({
+                            type: "POST",
+                            url: "/Home/ExicuteDBSQLProcedure?actionid=" + hidmodelactionidforprocedure + "&keyvalue=" + JSON.stringify(keyvalue),
+                            contentType: "application/json; charset=utf-8",
+                            dataType: "json",
+                            success: function (response) {
+
+                                closeandclearmodelforsqlProcedure();
+                                //alert(JSON.stringify(response));
+
+                            }
+                        });
+                    }
+                }
+            }
+            catch (e) { alert(e); }
+
+        }
+
+        function ExecuteHttpPost() {
+            try {
+
+                var retVal = confirm("Do you want to Execute ?");
+
+                if (retVal == true) {
+                var hidmodelactionidforHttplink = parseInt($("#hidmodelactionidforHttplink").val());
+                var hidHttplinkModalparamcount = parseInt($("#hidHttplinkModalparamcount").val());
+
+                var keys_ary = [];
+                var values_ary = [];
+
+                var keyvalue = [];
+
+                if (hidmodelactionidforHttplink > 0 && hidHttplinkModalparamcount > 0) {
+                    for (var i = 0; i < hidHttplinkModalparamcount; i++) {
+                        keys_ary.push($("#hidHttplinkModalparamname" + i).val());
+                        values_ary.push($("#txtHttplinkModal" + i).val());
+
+                        keyvalue.push({ key: $("#hidHttplinkModalparamname" + i).val(), value: $("#txtHttplinkModal" + i).val() });
+                    }
+                }
+
+                    if (hidmodelactionidforHttplink > 0) {
+
+                        $.ajax({
+                            type: "POST",
+                            url: "/Home/getHttpLinkWthParam?actionid=" + hidmodelactionidforHttplink + "&keyvalue=" + JSON.stringify(keyvalue),
+                            contentType: "application/json; charset=utf-8",
+                            dataType: "json",
+                            success: function (response) {
+                                closeandclearmodelforhttplink();
+                                window.open(response, '_blank');
+                            }
+                        });
+                    }
+                }
+            }
+            catch (e) { alert(e); }
+        }
+
+
+        var tr;
+        var data;
+        var param;
+
+
+         @{
+             if (Model != null && Model.lst_DataViewAction != null && Model.lst_DataViewAction.Count > 0)
+             {
+                 for (int jhb = 0; jhb < Model.lst_DataViewAction.Count; jhb++)
+                 {
+                     if (Model.lst_DataViewAction[jhb].ActionType == 8)
+                     {
+                         string paramstring = "";
+                         if (Model.lst_DataViewAction[jhb].lst_DataViewActionParameter != null && Model.lst_DataViewAction[jhb].lst_DataViewActionParameter.Count > 0)
+                         {
+                             for (int ap = 0; ap < Model.lst_DataViewAction[jhb].lst_DataViewActionParameter.Count; ap++)
+                             {
+                                 paramstring = paramstring + " "+ Model.lst_DataViewAction[jhb].lst_DataViewActionParameter[ap].ParamName + ": document.getElementById('" + Model.lst_DataViewAction[jhb].lst_DataViewActionParameter[ap].ParamName + "').value ,";
+                             }
+                         }
+
+                         if (Model.lst_DataViewAction[jhb].lst_DataViewActionParameter == null || Model.lst_DataViewAction[jhb].lst_DataViewActionParameter.Count == 0)
+                         {
+                               @Html.Raw(" $(document).on( 'click', '.btn-javascript-" + Model.lst_DataViewAction[jhb].ActionID + "', function () {   data = $('#example').DataTable().row( $(this).closest('tr') ).data();  tr= $(this).closest('tr');  param = { }; " + Model.lst_DataViewAction[jhb].ActionExpression + " } );")
+                         }
+                         else
+                         {
+                             if (Model.lst_DataViewAction[jhb].IsPerRow == true)
+                             {
+                                 @Html.Raw(" $('#example tbody').on( 'click', '.btn-javascript-" + Model.lst_DataViewAction[jhb].ActionID + "', function () {  data = $('#example').DataTable().row( $(this).closest('tr') ).data();  tr= $(this).closest('tr');   $('#ExecuteJavaScript').removeClass();  $('#ExecuteJavaScript').addClass('btn-javascript-param-" + Model.lst_DataViewAction[jhb].ActionID + "');  } );")
+                             }
+                             else if (Model.lst_DataViewAction[jhb].IsPerRow == false)
+                             {
+
+                                 @Html.Raw(" $(document).on( 'click', '.btn-javascript-" + Model.lst_DataViewAction[jhb].ActionID + "', function () {  $('#ExecuteJavaScript').removeClass();  $('#ExecuteJavaScript').addClass('btn-javascript-param-" + Model.lst_DataViewAction[jhb].ActionID + "');   } );")
+                             }
+
+
+
+                             @Html.Raw(" $(document).on( 'click', '.btn-javascript-param-" + Model.lst_DataViewAction[jhb].ActionID + "', function () { param = {" + paramstring.Trim(',') + "}; " + Model.lst_DataViewAction[jhb].ActionExpression + " } );")
+
+                             }
+                         }
+                     }
+                 }
+             }
+
+
+
+    </script>
+}
+
+<!-- Sql Command model popup -->
+<input type="hidden" data-toggle="modal" data-target="#CommandModal" id="hidtrgCommandModal" />
+<div class="modal fade" id="CommandModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-primary" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Sql Command Parameters</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="closeandclearmodelforsqlcommand();">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="CommandModalbody">
+
+
+            </div>
+            <div class="modal-footer">
+                <input type="hidden" id="hidmodelactionidforcommand" value="0" />
+                <input type="hidden" id="hidCommandModalparamcount" value="-1" />
+
+                <button type="button" class="btn btn-secondary" onclick="closeandclearmodelforsqlcommand();" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="Executesqlcommand();" data-dismiss="modal" id="Executesqlcommand">Execute</button>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- /.Command modal -->
+<!-- Sql Procedure model popup -->
+<input type="hidden" data-toggle="modal" data-target="#ProcedureModal" id="hidtrgProcedureModal" />
+<div class="modal fade" id="ProcedureModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-primary" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Stored Procedure Parameter</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="closeandclearmodelforsqlProcedure();">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="ProcedureModalbody">
+
+
+            </div>
+            <div class="modal-footer">
+                <input type="hidden" id="hidmodelactionidforprocedure" value="0" />
+                <input type="hidden" id="hidProcedureModalparamcount" value="-1" />
+
+                <button type="button" class="btn btn-secondary" onclick="closeandclearmodelforsqlProcedure();" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="ExecutesqlProcedure();" data-dismiss="modal" id="ExecutesqlProcedure">Execute</button>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- /.Procedure modal -->
+<!-- http link model popup -->
+<input type="hidden" data-toggle="modal" data-target="#HttplinkModal" id="hidtrgHttplinkModal" />
+<div class="modal fade" id="HttplinkModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-primary" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Http Link Parameter</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="closeandclearmodelforhttplink()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="HttplinkModalbody">
+
+            </div>
+            <div class="modal-footer">
+                <input type="hidden" id="hidmodelactionidforHttplink" value="0" />
+                <input type="hidden" id="hidHttplinkModalparamcount" value="-1" />
+
+                <button type="button" class="btn btn-secondary" onclick="closeandclearmodelforhttplink()" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="ExecuteHttpPost()" data-dismiss="modal" id="ExecuteHttpPost">Execute</button>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- /.Http link modal -->
+<!-- JavaScript model popup -->
+
+<input type="hidden" data-toggle="modal" data-target="#JavaScriptModal" id="hidtrgJavaScriptModal" />
+<div class="modal fade" id="JavaScriptModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-primary" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">JavaScript Parameter</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="cloaseandclearmodelforjavascript()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="JavaScriptModalbody">
+
+            </div>
+            <div class="modal-footer">
+                <input type="hidden" id="hidmodelactionidforJavaScript" value="0" />
+                <input type="hidden" id="hidJavaScriptModalparamcount" value="-1" />
+
+                <button type="button" class="btn btn-secondary" onclick="cloaseandclearmodelforjavascript()" data-dismiss="modal">Close</button>
+                <a id="ExecuteJavaScript" class=""> <button type="button" class="btn btn-primary" data-dismiss="modal">Execute</button> </a>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+
+
+<div class="modal fade" id="EmailfieldModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-primary" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Email info</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="formfieldModalbody">
+
+
+
+
+                @{
+                    if (Model != null && Model.lst_Email != null && Model.lst_Email.Count > 0)
+                    {
+                        for (int em = 0; em < Model.lst_Email.Count; em++)
+                        {
+                            @Html.Label("To")
+                            @Html.EditorFor(Model => Model.lst_Email[em].ToEmail, new { htmlAttributes = new { @class = "form-control" } })
+                            @Html.Label("Subject")
+                            @Html.EditorFor(Model => Model.lst_Email[em].EmailSubject, new { htmlAttributes = new { @class = "form-control" } })
+                            @Html.Label("Body")
+
+                            @Html.TextAreaFor(Model => Model.lst_Email[em].EmailBoby, new { @class = "form-control" })
+                            @Html.HiddenFor(Model => Model.lst_Email[em].SMTPPort, new { @class = "form-control" })
+                            @Html.HiddenFor(Model => Model.lst_Email[em].SMTPServer, new { @class = "form-control" })
+                            @Html.HiddenFor(Model => Model.lst_Email[em].EmailAddress, new { @class = "form-control" })
+                            @Html.HiddenFor(Model => Model.lst_Email[em].SMTPPassword, new { @class = "form-control" })
+                            @Html.HiddenFor(Model => Model.lst_Email[em].SMTPEncryption, new { @class = "form-control" })
+
+
+                        }
+                    }
+                }
+
+            </div>
+            <div class="modal-footer">
+                <input type="hidden" id="tblrowindex" value="" />
+                <button type="button" class="btn btn-secondary" onclick="" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" data-dismiss="modal" id="formfieldmodelsave" onclick="closemodelpopup()">Save</button>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- /.JavaScript modal -->

@@ -1,0 +1,292 @@
+﻿@model WebApplication2.Models.FormCreationViewModel
+
+@{
+    ViewData["Title"] = "FormCreation";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int pform_id = 0;
+    if(Model.ID != null)
+    {
+        pform_id = (int)Model.ID;
+    }
+}
+
+@section scripts
+    {
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+
+            $("#DDLCon").change(function () {
+
+                var res = $(this).val();
+                var sessiondata;
+
+
+                //fill unit by dynamically.....
+                $.ajax({
+                    url: '/AdminPanel/filldatabase/',
+                    dataType: "json",
+                    type: "POST",
+                    async: false,
+                    data: { str: res },
+                    success: function (data) {
+                        sessiondata = JSON.parse(data);
+
+                    }
+
+                });//....End
+
+                var ddl1 = $("#DDLtbl");
+                ddl1.empty().append('<option  value="">Select</option>');
+
+                for (var j = 0; j < sessiondata.length; j++) {
+                    ddl1.append($('<option></option>').val(sessiondata[j].TABLE_NAME).html(sessiondata[j].TABLE_NAME));
+                    //$(".form-control.ddr").append(opt);
+                }
+
+
+            })
+
+            $("#DDLtbl").change(function () {
+                var rs = $("#DDLtbl").val();
+                $("#AppTitle").val(rs);
+            })
+
+            $("#btncreate").click(function () {
+                debugger;
+                var res = $("#DDLCon").val();
+                var res1 = $("#DDLtbl").val();
+
+                if (res != "") {
+
+                    if (res1 == "" || res1 == "0") {
+                        alert("Please select the Table Name if Data Source is diffrent");
+                        return false;
+                    }
+
+                }
+
+            })
+
+            $('.jqte-test').jqte();
+
+            // settings of status
+            var jqteStatus = true;
+            $(".status").click(function () {
+                jqteStatus = jqteStatus ? false : true;
+                $('.jqte-test').jqte({ "status": jqteStatus })
+            });
+
+           var rss =@pform_id;
+           
+         $(".check").change(function ()
+            {
+                if (rss > 0)
+                {
+                    $("#btncreate").html("<i class='fa fa-dot-circle-o'></i > Save & Next");
+                   
+                }
+            })
+
+            $(".jqte_editor").change(function () {
+                if (rss > 0) {
+                    $("#btncreate").html("<i class='fa fa-dot-circle-o'></i > Save & Next");
+
+                }
+            });
+
+
+            //$("#DDLComment").select2({
+                
+            //});
+        });
+      
+
+    </script>
+}
+
+
+@Html.Partial("~/Views/Shared/AdminPartialView.cshtml", pform_id)
+
+<div class="row">
+    <div class="col-lg-12">
+        @if (TempData["message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert" id="lblmsg">
+                @TempData["message"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg").hide();
+                    }, 15000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["alert"] != null)
+        {
+            <div class="alert alert-block alert-danger alert-dismissible fade show" role="alert" id="lblmsg1">
+                @TempData["alert"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg1").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-block alert-warning alert-dismissible fade show" role="alert" id="lblmsg2">
+                @TempData["error"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg2").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+</div>
+
+
+@using (Html.BeginForm("FormCreation", "AdminPanel", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+
+    @Html.HiddenFor(Model => Model.ID)
+    @Html.HiddenFor(Model => Model.dbtablecomments)
+
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header" role="tab" id="headingThree">
+                    <h5 class="mb-0">
+                        <a class="collapsed" data-toggle="collapse" href="#collapse" aria-expanded="true" aria-controls="collapseThree">
+                            Use Existing Database
+                        </a>
+                    </h5>
+                </div>
+                <div id="collapse" class="collapse show in" role="tabpanel" aria-labelledby="headingThree" data-parent="#accordion">
+                    <div class="card-body">
+                        <section id="diff" class="panel">
+
+                            <div class="row">
+                                <div class="col-lg-6">
+
+                                    @Html.Label("Data Source")
+
+                                    @Html.DropDownListFor(model => model.DataSource, new SelectList(ViewBag.DataSource, "DataSourceId", "Label"), "Select", new { @class = "form-control check", Id = "DDLCon" })
+                                    @Html.ValidationMessageFor(model => model.DataSource, "", new { @class = "text-danger" })
+                                    @*<input asp-for="DataSource" class="form-control" />
+                                        <span asp-validation-for="DataSource" class="text-danger"></span>*@
+
+                                </div>
+                                <div class="col-lg-6">
+
+                                    @*<label asp-for="TableName" class="control-label"></label>
+                                        <input asp-for="TableName" class="form-control" />
+                                        <span asp-validation-for="TableName" class="text-danger"></span>*@
+                                    @Html.LabelFor(model => model.TableName)
+                                    @Html.DropDownListFor(model => model.TableName, new SelectList(ViewBag.DataSourceTable, "TABLE_NAME", "TABLE_NAME"), "Select", new { @class = "form-control check", Id = "DDLtbl" })
+                                </div>
+                            </div>
+
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+
+                <div class="card-header">
+                    <i class="fa fa-align-justify"></i>Create Data View
+                </div>
+                <div class="card-body">
+
+
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            @Html.LabelFor(model => model.AppTitle)
+                            @Html.EditorFor(model => model.AppTitle, new { htmlAttributes = new { @class = "form-control check" } })
+                            <span asp-validation-for="AppTitle" class="text-danger"></span>
+
+                        </div>
+                        <div class="col-lg-6">
+                            @Html.LabelFor(Model => Model.PermissionSegmentID)
+                            @Html.DropDownListFor(model => model.PermissionSegmentID, new SelectList(ViewBag.Permission, "PermissionSegmentID", "Title"), "Select", new { @class = "form-control check" })
+                        </div>
+                        <div class="col-lg-6">
+
+
+
+                            @Html.LabelFor(model => model.ObjectName)
+                            @Html.EditorFor(model => model.ObjectName, new { htmlAttributes = new { @class = "form-control check" } })
+                            <span asp-validation-for="ObjectName" class="text-danger"></span>
+
+                        </div>
+                        <div class="col-lg-6">
+
+                            @*<label asp-for="NamePlural" class="control-label"></label>
+                                <input asp-for="NamePlural" class="form-control" />*@
+                            @Html.LabelFor(model => model.NamePlural)
+                            @Html.EditorFor(model => model.NamePlural, new { htmlAttributes = new { @class = "form-control check" } })
+                            <span asp-validation-for="NamePlural" class="text-danger"></span>
+
+                        </div>
+                        <div class="col-lg-6">
+                            @Html.LabelFor(Model => Model.CommentID)
+                            @Html.DropDownListFor(model => model.CommentID, new SelectList(
+         new List<object>{ new {value = "0",text = "Enable"},
+                            new {value = "1",text = "Disable"},
+
+         }, "value", "text"), new { @class = "form-control check", @id = "DDLComment" })
+
+                            <br>
+                        </div>
+                       <div class="col-lg-12">
+                            @Html.LabelFor(model => model.Description)
+                            @Html.TextAreaFor(model => model.Description, new { @class = "jqte-test form-control check", })
+                            <span asp-validation-for="Description" class="text-danger"></span>
+
+                        </div>
+
+                        @*<input type="submit" value="Create" class="btn btn-primary" />*@
+
+
+
+                    </div>
+                    <br />
+                    <div class="card-footer">
+                        <button type="submit" class="btn btn-sm btn-primary" id="btncreate">
+                            <i class="fa fa-dot-circle-o"></i> Next
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+
+
+

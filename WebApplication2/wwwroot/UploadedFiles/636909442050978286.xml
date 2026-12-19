@@ -1,0 +1,38 @@
+<NewDataSet>
+  <xs:schema id="NewDataSet" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xs:element name="NewDataSet" msdata:IsDataSet="true" msdata:MainDataTable="Table" msdata:UseCurrentLocale="true">
+      <xs:complexType>
+        <xs:choice minOccurs="0" maxOccurs="unbounded">
+          <xs:element name="Table">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="id" type="xs:int" minOccurs="0" />
+                <xs:element name="TASK_NAME" type="xs:string" minOccurs="0" />
+                <xs:element name="TASK_DISCRIPTION" type="xs:string" minOccurs="0" />
+                <xs:element name="START_TIME" type="xs:dateTime" minOccurs="0" />
+                <xs:element name="END_TIME" type="xs:dateTime" minOccurs="0" />
+                <xs:element name="STATUS" type="xs:string" minOccurs="0" />
+              </xs:sequence>
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <Table>
+    <id>1</id>
+    <TASK_NAME>Learning Python</TASK_NAME>
+    <TASK_DISCRIPTION>Learning programming language</TASK_DISCRIPTION>
+    <START_TIME>2019-01-01T00:00:00+05:30</START_TIME>
+    <END_TIME>2019-05-31T00:00:00+05:30</END_TIME>
+    <STATUS>Inprogress</STATUS>
+  </Table>
+  <Table>
+    <id>2</id>
+    <TASK_NAME>lokesh</TASK_NAME>
+    <TASK_DISCRIPTION>Learning programming language</TASK_DISCRIPTION>
+    <START_TIME>2019-05-31T00:00:00+05:30</START_TIME>
+    <END_TIME>2019-05-31T00:00:00+05:30</END_TIME>
+    <STATUS>Inprogress</STATUS>
+  </Table>
+</NewDataSet>

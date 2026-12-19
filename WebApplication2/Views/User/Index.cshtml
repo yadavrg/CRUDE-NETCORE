@@ -1,0 +1,208 @@
+﻿@model WebApplication2.Models.UserListViewModel
+
+@{
+    Layout = null;
+}
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <meta name="description" content="CoreUI - Open Source Bootstrap Admin Template">
+    <meta name="author" content="Łukasz Holeczek">
+    <meta name="keyword" content="Bootstrap,Admin,Template,Open,Source,jQuery,CSS,HTML,RWD,Dashboard">
+    <title>CoreUI Free Bootstrap Admin Template</title>
+    <!-- Icons-->
+    <link href="~/lib/coreui/icons/css/coreui-icons.min.css" rel="stylesheet">
+    <link href="~/lib/flag-icon-css/css/flag-icon.min.css" rel="stylesheet">
+    <link href="~/lib/font-awesome/css/font-awesome.min.css" rel="stylesheet">
+    <link href="~/lib/simple-line-icons/css/simple-line-icons.css" rel="stylesheet">
+    <!-- Main styles for this application-->
+    <link href="~/css/style.css" rel="stylesheet">
+    <link href="~/vendors/pace-progress/css/pace.min.css" rel="stylesheet">
+</head>
+<body class="app flex-row align-items-center">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <form asp-action="Index">
+                    <div class="card-group">
+
+                        <div class="col-lg-12">
+                            @if (TempData["alert"] != null)
+                            {
+                                <div class="alert alert-block alert-danger alert-dismissible fade show" role="alert" id="lblmsg">
+                                    @TempData["alert"].ToString()
+                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <script>
+                                    $(function () {
+                                        setTimeout(function () {
+                                            $("#lblmsg").hide();
+                                        }, 15000);
+                                    });
+                                </script>
+                            }
+                        </div>
+
+
+                        <div class="card p-4">
+                            <div class="card-body">
+                                <h1>Login</h1>
+                                <p class="text-muted">Sign In to your account</p>
+
+                                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                                <div class="input-group mb-3">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">
+                                            <i class="icon-user"></i>
+                                        </span>
+                                    </div>
+                                    <input type="text" asp-for="Login" class="form-control" placeholder="Username">
+                                </div>
+                                <div class="input-group mb-4">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">
+                                            <i class="icon-lock"></i>
+                                        </span>
+                                    </div>
+                                    <input type="password" asp-for="Password" class="form-control" placeholder="Password">
+                                </div>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <input type="submit" class="btn btn-primary px-4" name="btncmd" value="Login" id="btnlogin" />
+                                    </div>
+                                    <div class="col-6 text-right">
+                                        <input type="submit" class="btn btn-link px-0" name="btncmd" value="Forgot password?" />
+                                    </div>
+                                </div>
+
+
+                            </div>
+                        </div>
+
+
+
+                        <div class="card text-white bg-primary py-5 d-md-down-none">
+                            <div class="card-body text-center">
+                                <div>
+                                    <h2>Sign up</h2>
+                                    <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                                    <input type="submit" class="btn btn-primary active mt-3" name="btncmd" value="Register Now" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-12">
+                        @if (TempData["error"] != null)
+                        {
+                            <div class="alert alert-block alert-danger alert-dismissible fade show" role="alert" id="lblmsg1">
+                                @TempData["error"].ToString()
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <script>
+                                $(function () {
+                                    setTimeout(function () {
+                                        $("#lblmsg1").hide();
+                                    }, 15000);
+                                });
+                            </script>
+                        }
+                    </div>
+
+                    @if (Model.lst_Social != null && Model.lst_Social.Count > 0)
+                    {
+                        <div class="card-footer p-4">
+                            <div class="row">
+
+                                @for (int f = 0; f < Model.lst_Social.Count; f++)
+                                {
+
+                                    var res = Model.lst_Social[f].ProviderName;
+
+                                    var resFlag = Model.lst_Social[f].Flags.ToString();
+
+                                    @if (res == "Facebook" && resFlag == "1")
+                                    {
+                                        <div class="col-lg-6">
+
+                                            <form method="post">
+                                                <div class="form-control">
+                                                    <button class="btn btn-block btn-facebook" type="submit" formaction="/Home/LogInFacebook">
+                                                        <span>facebook</span>
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    }
+                                    @if (res == "Twitter" && resFlag == "1")
+                                    {
+                                        <div class="col-lg-6">
+                                            <form method="post">
+                                                <div class="form-control">
+                                                    <button class="btn btn-block btn-twitter" type="submit">
+                                                        <span>twitter</span>
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    }
+
+                                    @if (res == "Google" && resFlag == "1")
+                                    {
+
+                                        <div class="col-lg-6">
+                                            <div class="form-control">
+                                                <form method="post">
+                                                    <button class="btn btn-block btn-Google" type="submit" formaction="/Home/LogInGoogle">
+                                                        <span>Google</span>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    }
+                                    @if (res == "LinkedIn" && resFlag == "1")
+                                    {
+                                        <div class="col-lg-6">
+                                            <form method="post">
+                                                <div class="form-control">
+                                                    <button class="btn btn-block btn-LinkedIn" type="submit" formaction="/Home/LogInLinkdIn">
+                                                        <span>LinkedIn</span>
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    }
+
+
+                                }
+                            </div>
+                        </div>
+                    }
+                </form>
+                </div>
+        </div>
+
+       
+
+       
+    </div>
+
+    <!-- Bootstrap and necessary plugins-->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/popper.js/dist/umd/popper.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.min.js"></script>
+    <script src="~/lib/pace-progress/pace.min.js"></script>
+    <script src="~/lib/perfect-scrollbar/dist/perfect-scrollbar.min.js"></script>
+    <script src="~/lib/coreui/coreui/dist/js/coreui.min.js"></script>
+</body>
+</html>

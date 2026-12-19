@@ -1,0 +1,199 @@
+﻿@model WebApplication2.Models.PanelGroupListViewModel
+
+@{
+    ViewData["Title"] = "ManagePanelGroup";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<script type="text/javascript">
+    function AddRow() {
+        try {
+            var rowcount = 0;
+            rowcount = parseInt($("#panel_count").val());
+
+            rowcount = parseInt(rowcount) + 1;
+
+            var rowtext = "<tr id='tbl_pnl_row_" + rowcount + "'><input id='lst_PanelGroup_" + rowcount + "__ID' name='lst_PanelGroup[" + rowcount + "].ID' type='hidden' value=''><input id='lst_PanelGroup_" + rowcount + "__FormID' name='lst_PanelGroup[" + rowcount + "].FormID' type='hidden' value=''><td><input data-val='true' data-val-required='The chkSelect field is required.' id='lst_PanelGroup_" + rowcount + "__chkSelect' name='lst_PanelGroup[" + rowcount + "].chkSelect' type='checkbox' value='true'></td><td><input class='form-control text-box single-line' id='lst_PanelGroup_" + rowcount + "__Label' name='lst_PanelGroup[" + rowcount + "].Label' type='text' value=''></td><td><input class='form-control text-box single-line' id='lst_PanelGroup_" + rowcount + "__Glyph' name='lst_PanelGroup[" + rowcount + "].Glyph' type='text' value=''></td><td><input class='form-control text-box single-line' id='lst_PanelGroup_" + rowcount + "__Logo' name='lst_PanelGroup[" + rowcount + "].Logo' type='text' value=''></td><td><input class='form-control text-box single-line' id='lst_PanelGroup_" + rowcount + "__GroupOrder' name='lst_PanelGroup[" + rowcount + "].GroupOrder' type='number' value=''></td><td><input class='form-control text-box single-line' id='lst_PanelGroup_" + rowcount + "__CSSGroup' name='lst_PanelGroup[" + rowcount + "].CSSGroup' type='text' value=''></td><td><textarea class='form-control' id='lst_PanelGroup_" + rowcount + "__Description' name='lst_PanelGroup[" + rowcount + "].Description'></textarea></td></tr>";
+
+            $("#tbl_create_pnl").append(rowtext);
+
+            $("#panel_count").val(rowcount)
+
+        } catch (e) { }
+    }
+    function DeleteRow() {
+        try {
+            var rowcount = 0;
+            rowcount = parseInt($("#panel_count").val());
+            rowcount = parseInt(rowcount) + 1;
+
+            for (var i = 0; i < rowcount; i++) {
+                if ($("#lst_PanelGroup_" + i + "__chkSelect").prop("checked") == true) {
+                    $("#tbl_pnl_row_" + i).hide();
+                }
+            }
+
+        } catch (e) { }
+    }
+</script>
+
+
+
+
+<div class="row">
+    <div class="col-lg-12">
+        @if (TempData["message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert" id="lblmsg">
+                @TempData["message"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg").hide();
+                    }, 15000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["alert"] != null)
+        {
+            <div class="alert alert-block alert-danger alert-dismissible fade show" role="alert" id="lblmsg1">
+                @TempData["alert"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg1").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+    <div class="col-lg-12">
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-block alert-warning alert-dismissible fade show" role="alert" id="lblmsg2">
+                @TempData["error"].ToString()
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <script>
+                $(function () {
+                    setTimeout(function () {
+                        $("#lblmsg2").hide();
+                    }, 60000);
+                });
+            </script>
+        }
+    </div>
+</div>
+
+
+<br />
+<form asp-controller="AdminPanel" asp-action="ManagePanelGroup" method="post" enctype="multipart/form-data" class="form-horizontal">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    @Html.HiddenFor(Model => Model.ID)
+    @Html.HiddenFor(Model => Model.FormID)
+
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-align-justify"></i>Manage Panel Group
+                </div>
+                @{
+                    int pnlgrpcount = -1;
+                    <div class="card-body" style="overflow: scroll;">
+
+                        <table class="table table-responsive-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Select</th>
+                                    <th>Label</th>
+                                    <th>Glyph</th>
+                                    <th>Logo</th>
+                                    <th>Group Order</th>
+                                    <th>CSS Group</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl_create_pnl">
+                                @if (Model != null && Model.lst_PanelGroup != null && Model.lst_PanelGroup.Count > 0)
+                                {
+
+                                    for (int p = 0; p < Model.lst_PanelGroup.Count; p++)
+                                    {
+                                        <tr id="tbl_pnl_row_@p">
+                                            @Html.HiddenFor(Model => Model.lst_PanelGroup[p].ID)
+                                            @Html.HiddenFor(Model => Model.lst_PanelGroup[p].FormID)
+                                            <td>
+                                                @Html.CheckBoxFor(Model => Model.lst_PanelGroup[p].chkSelect)
+                                            </td>
+                                            <td>
+                                                @Html.EditorFor(Model => Model.lst_PanelGroup[p].Label, new { htmlAttributes = new { @class = "form-control" } })
+                                            </td>
+                                            <td>
+                                                @Html.EditorFor(Model => Model.lst_PanelGroup[p].Glyph, new { htmlAttributes = new { @class = "form-control" } })
+                                            </td>
+                                            <td>
+                                                @Html.EditorFor(Model => Model.lst_PanelGroup[p].Logo, new { htmlAttributes = new { @class = "form-control" } })
+                                            </td>
+                                            <td>
+                                                @Html.EditorFor(Model => Model.lst_PanelGroup[p].GroupOrder, new { htmlAttributes = new { @type = "number", @class = "form-control" } })
+                                            </td>
+                                            <td>
+                                                @Html.EditorFor(Model => Model.lst_PanelGroup[p].CSSGroup, new { htmlAttributes = new { @class = "form-control" } })
+                                            </td>
+                                            <td>
+                                                @Html.TextAreaFor(Model => Model.lst_PanelGroup[p].Description, new { @class = "form-control" })
+                                            </td>
+                                        </tr>
+
+                                        { pnlgrpcount = p; }
+                                    }
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="7">
+                                        <input type="button" value="Add Row" onclick="AddRow()" class="btn btn-sm btn-success dropdown-toggle btn-mini" />
+
+                                        <input type="button" value="Delete" onclick="DeleteRow()" class="btn btn-sm btn-danger btn-mini" />
+                                    </td>
+
+                                </tr>
+                            </tfoot>
+                        </table>
+
+
+                    </div>
+                    <div class="card-footer">
+
+                        <input type="submit" class="btn btn-sm btn-primary" name="btncmd" value="Submit" />
+                        <input type="submit" class="btn btn-sm btn-danger" name="btncmd" value="Reset" />
+
+                    </div>
+
+                    if (pnlgrpcount != null)
+                    {
+                        <input type="hidden" id="panel_count" value="@pnlgrpcount" />
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+</form>
+
+

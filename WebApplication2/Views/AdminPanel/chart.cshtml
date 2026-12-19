@@ -1,0 +1,449 @@
+﻿@model IEnumerable<WebApplication2.Models.ChartViewModel>
+
+@{
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var XLabels = Newtonsoft.Json.JsonConvert.SerializeObject(Model.Select(x => x.DimensionOne).ToList());
+    var YValues = Newtonsoft.Json.JsonConvert.SerializeObject(Model.Select(x => x.Quantity).ToList());
+    ViewData["Title"] = "Bar";
+
+}
+
+@*<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.2/Chart.bundle.min.js"></script>*@
+<script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+<script src="~/js/Chart.min.js"></script>
+    <script src="~/js/utils.js"></script>
+@*<script src="https://canvasjs.com/assets/script/canvasjs.min.js"></script>*@
+
+@*<script>
+
+        var DATA_COUNT = 16;
+        var MIN_XY = -150;
+        var MAX_XY = 100;
+        var utils = Samples.utils;
+        utils.srand(110);
+        function colorize(opaque, context) {
+            var value = context.dataset.data[context.dataIndex];
+            var x = value.x / 100;
+            var y = value.y / 100;
+            var r = x < 0 && y < 0 ? 250 : x < 0 ? 150 : y < 0 ? 50 : 0;
+            var g = x < 0 && y < 0 ? 0 : x < 0 ? 50 : y < 0 ? 150 : 250;
+            var b = x < 0 && y < 0 ? 0 : x > 0 && y > 0 ? 250 : 150;
+            var a = opaque ? 1 : 0.5 * value.v / 1000;
+            return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+        }
+        function generateData() {
+            var data = [];
+            var i;
+            for (i = 0; i < DATA_COUNT; ++i) {
+                data.push({
+                    x: utils.rand(MIN_XY, MAX_XY),
+                    y: utils.rand(MIN_XY, MAX_XY),
+                    v: utils.rand(0, 1000)
+                });
+            }
+            return data;
+        }
+        var data = {
+            datasets: [{
+                data: generateData()
+            }, {
+                data: generateData()
+            }]
+        };
+        var options = {
+            aspectRatio: 1,
+            legend: false,
+            tooltips: false,
+
+            elements: {
+                point: {
+                    backgroundColor: colorize.bind(null, false),
+
+                    borderColor: colorize.bind(null, true),
+
+                    borderWidth: function (context) {
+                        return Math.min(Math.max(1, context.datasetIndex + 1), 8);
+                    },
+
+                    hoverBackgroundColor: 'transparent',
+
+                    hoverBorderColor: function (context) {
+                        return utils.color(context.datasetIndex);
+                    },
+
+                    hoverBorderWidth: function (context) {
+                        var value = context.dataset.data[context.dataIndex];
+                        return Math.round(8 * value.v / 1000);
+                    },
+
+                    radius: function (context) {
+                        var value = context.dataset.data[context.dataIndex];
+                        var size = context.chart.width;
+                        var base = Math.abs(value.v) / 1000;
+                        return (size / 24) * base;
+                    }
+                }
+            }
+        };
+        var chartName = "chart";
+        var canvas = document.getElementById(chartName);
+        var ctx = document.getElementById(chartName).getContext('2d');
+        var chart = new Chart(ctx, {
+            type: 'bubble',
+            data: data,
+            options: options
+        });
+
+    </script>*@
+
+
+
+
+
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        debugger;
+        $("#btnsbmit").click(function () {
+            debugger;
+            const item =
+            {
+                TableName: $("#txtTable").val(),
+                Lable: $("#txtLable").val(),
+                Data: $("#txtData").val(),
+                Query: $("#txtQuery").val()
+            };
+            $.ajax({
+                type: "POST",
+                accepts: "application/json",
+                url: "/Api/ChartApi",
+                contentType: "application/json",
+                data: JSON.stringify(item),
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("Something went wrong!");
+                },
+                success: function (result) {
+                    debugger;
+                    var Labelss = [];
+                    var Valuess = [];
+                    for (var res = 0; res < result.length; res++) {
+                        if (res == result.length - 1) {
+                            if (result[res].dimensionOne != "succsess") {
+                                alert(result[res].dimensionOne);
+                            }
+                        }
+                        else {
+                            Labelss.push(result[res].dimensionOne);
+                            Valuess.push(result[res].quantity);
+                        }
+                    }
+
+                    //Remove  canvas  and reassing..........
+                    $('#chart').remove();
+                    $("#divchart").append('<canvas id="chart" style="width:100%; height:500px"></canvas>')
+                    //........
+                    var chartName = "chart";
+                    var canvas = document.getElementById(chartName);
+                    var ctx = document.getElementById(chartName).getContext('2d');
+
+
+
+                    if ($("#charttype").val() == "bar" || $("#charttype").val() == "line" || $("#charttype").val() == "pie") {
+                        debugger;
+                        var data = {
+                            labels: Labelss,
+                            datasets: [{
+                                label: $("#txtTable").val(),
+                                backgroundColor: [
+                                    'rgba(255, 99, 132, 0.2)',
+                                    'rgba(54, 162, 235, 0.2)',
+                                    'rgba(255, 206, 86, 0.2)',
+                                    'rgba(75, 192, 192, 0.2)',
+                                    'rgba(153, 102, 255, 0.2)',
+                                    'rgba(255, 159, 64, 0.2)',
+                                    'rgba(255, 0, 0)',
+                                    'rgba(0, 255, 0)',
+                                    'rgba(0, 0, 255)',
+                                    'rgba(192, 192, 192)',
+                                    'rgba(255, 255, 0)',
+                                    'rgba(255, 0, 255)',
+
+                                ],
+                                borderWidth: 1,
+                                data: Valuess
+                            }]
+                        };
+                        var options = {
+                            maintainAspectRatio: false,
+                            scales: {
+                                yAxes: [{
+                                    ticks: {
+                                        min: 1,
+                                        beginAtZero: true
+                                    },
+                                    gridLines: {
+                                        display: true,
+                                        color: "rgba(255,99,164,0.2)"
+                                    }
+                                }],
+                                xAxes: [{
+                                    ticks: {
+                                        min: 5,
+                                        beginAtZero: true
+                                    },
+                                    gridLines: {
+                                        display: false
+                                    }
+                                }]
+                            }
+                        };
+                        var myChart = new Chart(ctx, {
+                            type: $("#charttype").val(),
+                            data: data,
+                            options: {
+                                responsive: true,
+                                legend: {
+                                    position: 'top',
+                                },
+
+                            }
+
+
+                        });
+                    }
+                    else if ($("#charttype").val() == "doughnut") {
+                        var config = {
+                            type: $("#charttype").val(),
+                            data: {
+                                datasets: [{
+                                    data: Valuess,
+                                    backgroundColor: [
+                                        'rgba(255, 99, 132, 0.2)',
+                                        'rgba(54, 162, 235, 0.2)',
+                                        'rgba(255, 206, 86, 0.2)',
+                                        'rgba(75, 192, 192, 0.2)',
+                                        'rgba(153, 102, 255, 0.2)',
+                                        'rgba(255, 159, 64, 0.2)',
+                                        'rgba(255, 0, 0)',
+                                        'rgba(0, 255, 0)',
+                                        'rgba(0, 0, 255)',
+                                        'rgba(192, 192, 192)',
+                                        'rgba(255, 255, 0)',
+                                        'rgba(255, 0, 255)',
+
+                                    ],
+                                    label: $("#txtTable").val(),
+                                }],
+                                labels: Labelss
+                            },
+                            options: {
+                                responsive: true,
+                                legend: {
+                                    position: 'top',
+                                },
+                                title: {
+                                    display: true,
+                                    text: ""
+                                },
+                                animation: {
+                                    animateScale: true,
+                                    animateRotate: true
+                                }
+                            }
+                        };
+
+                        window.myDoughnut = new Chart(ctx, config);
+                    }
+
+                    else if ($("#charttype").val() == "polar") {
+
+                        var chartColors = window.chartColors;
+                        var color = Chart.helpers.color;
+                        var config = {
+                            data: {
+                                datasets: [{
+                                    data: Valuess,
+                                    backgroundColor: [
+                                        'rgba(255, 99, 132, 0.2)',
+                                            'rgba(54, 162, 235, 0.2)',
+                                            'rgba(255, 206, 86, 0.2)',
+                                            'rgba(75, 192, 192, 0.2)',
+                                            'rgba(153, 102, 255, 0.2)',
+                                            'rgba(255, 159, 64, 0.2)',
+                                            'rgba(255, 0, 0)',
+                                            'rgba(0, 255, 0)',
+                                            'rgba(0, 0, 255)',
+                                            'rgba(192, 192, 192)',
+                                            'rgba(255, 255, 0)',
+                                            'rgba(255, 0, 255)',
+                                        
+                                    ],
+                                    label: $("#txtTable").val(), // for legend
+                                }],
+                                labels: Labelss
+                            },
+                            options: {
+                                responsive: true,
+                                legend: {
+                                    position: 'right',
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Chart.js Polar Area Chart'
+                                },
+                                scale: {
+                                    ticks: {
+                                        beginAtZero: true
+                                    },
+                                    reverse: false
+                                },
+                                animation: {
+                                    animateRotate: false,
+                                    animateScale: true
+                                }
+                            }
+                        };
+
+
+                        var ctx = document.getElementById('chart-area');
+                        window.myPolarArea = Chart.PolarArea(canvas, config);
+
+                    }
+
+                    else if ($("#charttype").val() == "radar")
+                    {
+
+                        var config = {
+                            type: 'radar',
+                            data: {
+                                labels: Labelss,
+                                datasets: [{
+                                    label: $("#txtTable").val(),
+                                    backgroundColor: [
+                                        'rgba(255, 99, 132, 0.2)',
+                                        'rgba(54, 162, 235, 0.2)',
+                                        'rgba(255, 206, 86, 0.2)',
+                                        'rgba(75, 192, 192, 0.2)',
+                                        'rgba(153, 102, 255, 0.2)',
+                                        'rgba(255, 159, 64, 0.2)',
+                                        'rgba(255, 0, 0)',
+                                        'rgba(0, 255, 0)',
+                                        'rgba(0, 0, 255)',
+                                        'rgba(192, 192, 192)',
+                                        'rgba(255, 255, 0)',
+                                        'rgba(255, 0, 255)',
+
+                                    ],
+                                    borderColor: window.chartColors.red,
+                                    pointBackgroundColor: window.chartColors.red,
+                                    data: Valuess,
+                                }]
+                            },
+                            options: {
+                                legend: {
+                                    position: 'top',
+                                },
+                                title: {
+                                    display: true,
+                                    
+                                },
+                                scale: {
+                                    ticks: {
+                                        beginAtZero: true
+                                    }
+                                }
+                            }
+                        };
+
+                        window.myRadar = new Chart(canvas, config);
+                    }
+
+                }
+
+            });
+
+        });
+    });
+
+</script>
+
+
+<div class="card">
+    <div class="card-header" role="tab" id="headingThree">
+        <h5 class="mb-0">
+            <a class="collapsed" data-toggle="collapse" href="#collapse" aria-expanded="true" aria-controls="collapseThree">
+                chart info
+            </a>
+        </h5>
+    </div>
+    <div id="collapse" class="collapse show in" role="tabpanel" aria-labelledby="headingThree" data-parent="#accordion">
+        <div class="card-body">
+            <section id="diff" class="panel">
+
+                <div class="row">
+                    <div class="col-lg-3">
+                        <span>Table Name</span>
+                        <input type="text" class="form-control" id="txtTable" />
+
+
+                    </div>
+                    <div class="col-lg-3">
+                        <span>Lable Name</span>
+                        <input type="text" class="form-control" id="txtLable" />
+                    </div>
+                    <div class="col-lg-3">
+                        <span>Data </span>
+                        <input type="text" class="form-control" id="txtData" />
+                    </div>
+                    <div class="col-lg-3">
+                        <span>Chart Type </span>
+                        <select class="form-control" id="charttype">
+                            <option value="bar">bar</option>
+                            <option value="pie">pie</option>
+                            <option value="line">line</option>
+                            <option value="doughnut">doughnut</option>
+                            <option value="polar">polar</option>
+                            <option value="radar">radar</option>
+                        </select>
+
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-3">
+                        <div class="form-group">
+                            <span>Query</span>
+                            <textarea rows="2" class="form-control" cols="50" id="txtQuery"></textarea>
+                        </div>
+                    </div>
+                    <div class="col-lg-3">
+                        <br />
+                        <div class="card-footer">
+                            <input type="submit" class="btn btn-sm btn-primary" name="btncmd" value="Submit" id="btnsbmit" />
+                        </div>
+
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </div>
+</div>
+
+
+<div class="box-body">
+    <div class="card">
+        <div class="card-header" role="tab" id="headingThree">
+            <h5 class="mb-0">
+                <a class="collapsed" data-toggle="collapse" href="" aria-expanded="true" aria-controls="collapseThree">
+                    chart draw
+                </a>
+            </h5>
+        </div>
+        <div class="chart-container" id="divchart">
+            <canvas id="chart" style="width:100%; height:500px"></canvas>
+            @*<div id="chartContainer" style="height: 300px; width: 100%;"></div>*@
+        </div>
+    </div>
+</div>
